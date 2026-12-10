@@ -23,8 +23,8 @@ for i in range(len(puntos) - 1):
     out = sal / f"p{i}.mp4"
     vf = f"scale=-2:{alto}:flags=lanczos" if alto != 1080 else "null"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{s:.3f}", "-i", maestro, "-t", f"{e - s:.3f}",
-                    "-vf", vf, "-c:v", "libx264", "-preset", "medium", "-tune", "animation", "-profile:v", "high",
-                    "-crf", "21", "-maxrate", f"{kv}k", "-bufsize", f"{kv * 2}k", "-g", "60", "-pix_fmt", "yuv420p",
+                    "-vf", vf, "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-profile:v", "high",
+                    "-crf", "25", "-maxrate", f"{kv}k", "-bufsize", f"{kv * 2}k", "-g", "60", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-movflags", "+faststart", str(out)], check=True)
     d = dur(str(out))
     mb = out.stat().st_size / 2 ** 20
