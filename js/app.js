@@ -399,6 +399,7 @@ async function vEquipo() {
   const t = S.cat[0]?.lecciones.length || 1;
   const claveAzar = () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(10)); r.forEach((x) => (s += a[x % a.length])); return s; };
   raiz.innerHTML = `<div class="pagina"><h1>Equipo</h1><p class="sub">Ves el avance de cada integrante, no sus respuestas.</p>
+    <div class="tarjeta uso" id="uso"><span>Espacio de videos y audios</span><small>calculando…</small></div>
     <div class="tarjeta envtabla"><table class="tabla"><thead><tr><th>Integrante</th><th>Rol</th><th>Avance</th><th>Última actividad</th><th></th></tr></thead><tbody>
     ${gente.map((u) => `<tr data-id="${esc(u.id)}"><td><b>${esc(u.nombre)}</b><br><small style="color:var(--ink3)">@${esc(u.usuario)}</small></td><td>${u.rol === 'admin' ? 'Administrador' : 'Integrante'}</td>
       <td><span class="prog"><i style="width:${(u.completadas / t) * 100}%"></i></span>${u.completadas}/${t}</td><td>${u.ultimo ? new Date(u.ultimo).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }) : '—'}</td>
@@ -411,6 +412,10 @@ async function vEquipo() {
       <label class="campo"><span>Contraseña temporal</span><input name="clave" value="${claveAzar()}"></label>
       <label class="campo"><span>Rol</span><select name="rol"><option value="integrante">Integrante</option><option value="admin">Administrador</option></select></label>
       <div class="acc"><button class="btn pri" type="submit">Crear cuenta</button><span class="error" id="errF"></span></div></form></div>`;
+  D.usoArchivos().then((u) => {
+    const gb = (x) => (x / 1024 ** 3).toLocaleString('es-CL', { maximumFractionDigits: 2 }), f = Math.min(1, u.bytes / u.tope);
+    raiz.querySelector('#uso').innerHTML = `<span>Espacio de videos y audios</span><b>${gb(u.bytes)} GB de ${gb(u.tope)} GB</b><div class="prog ${f > 0.85 ? '' : 'ok'}"><i style="width:${f * 100}%"></i></div><small>${u.archivos} archivos · la web no deja subir más allá del tope, así que nunca se cobra</small>`;
+  }).catch((e) => { const el = raiz.querySelector('#uso small'); if (el) el.textContent = e.message; });
   const f = raiz.querySelector('form');
   f.addEventListener('submit', async (e) => {
     e.preventDefault(); const er = raiz.querySelector('#errF'); er.textContent = '';

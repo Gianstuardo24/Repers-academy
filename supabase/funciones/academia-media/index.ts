@@ -1,9 +1,13 @@
-// Enlaces temporales a los videos y audios guardados en Cloudflare R2.
-// 'ver': cualquier integrante con sesión. 'subir': solo administradores (enlaces para subir archivos nuevos).
+// Videos y audios guardados en Cloudflare R2.
+// 'ver':   cualquier integrante con sesión recibe enlaces temporales para reproducir.
+// 'subir': solo administradores; enlaces para subir archivos nuevos, con TOPE de espacio (nunca pasar de 8 GB).
+// 'uso':   solo administradores; cuánto espacio se usa.
 // Las claves de R2 viven como secretos del proyecto (R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT, R2_BUCKET).
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
 
+const TOPE = 8 * 1024 ** 3;            // 8 GB: lo gratis de R2 es 10 GB; dejamos 2 GB de margen
+const MAX_ARCHIVO = 300 * 1024 ** 2;   // ningún archivo suelto sobre 300 MB
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -11,6 +15,7 @@ const CORS = {
 };
 const resp = (cuerpo: unknown, estado = 200) => new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const RUTA = /^[a-z0-9][a-z0-9_\-/.]{2,200}$/;
+const valida = (r: string) => RUTA.test(r) && !r.includes('..');
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -23,23 +28,60 @@ Deno.serve(async (req) => {
     const { data: yo } = await admin.from('academia_perfiles').select('rol').eq('id', quien.user.id).maybeSingle();
     if (!yo) return resp({ error: 'No eres parte de la academia.' }, 403);
 
-    const b = await req.json();
-    const rutas: string[] = (Array.isArray(b.rutas) ? b.rutas : []).map(String).slice(0, 50);
-    if (!rutas.length || rutas.some((r) => !RUTA.test(r) || r.includes('..'))) return resp({ error: 'Rutas no válidas.' }, 400);
-    const subir = b.accion === 'subir';
-    if (subir && yo.rol !== 'admin') return resp({ error: 'Solo un administrador puede subir archivos.' }, 403);
-
     const endpoint = (Deno.env.get('R2_ENDPOINT') || '').replace(/\/+$/, '');
     const bucket = Deno.env.get('R2_BUCKET') || 'repers-academy';
     const id = Deno.env.get('R2_ACCESS_KEY_ID'), sec = Deno.env.get('R2_SECRET_ACCESS_KEY');
     if (!endpoint || !id || !sec) return resp({ error: 'El almacenamiento de videos todavía no está configurado.' }, 503);
     const r2 = new AwsClient({ accessKeyId: id, secretAccessKey: sec, service: 's3', region: 'auto' });
-    const segundos = subir ? 3600 : 6 * 3600;
+    const objeto = (r: string) => `${endpoint}/${bucket}/${r.split('/').map(encodeURIComponent).join('/')}`;
+
+    // tamaño de todo lo guardado (lista el bucket)
+    async function guardado() {
+      const tam = new Map<string, number>();
+      let cont = '';
+      do {
+        const u = new URL(`${endpoint}/${bucket}`);
+        u.searchParams.set('list-type', '2'); u.searchParams.set('max-keys', '1000');
+        if (cont) u.searchParams.set('continuation-token', cont);
+        const r = await r2.fetch(u.toString());
+        const xml = await r.text();
+        if (!r.ok) throw new Error('No se pudo leer el almacenamiento');
+        for (const m of xml.matchAll(/<Contents>[\s\S]*?<Key>([\s\S]*?)<\/Key>[\s\S]*?<Size>(\d+)<\/Size>[\s\S]*?<\/Contents>/g)) tam.set(m[1], +m[2]);
+        cont = /<IsTruncated>true<\/IsTruncated>/.test(xml) ? ((/<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/.exec(xml) || [])[1] || '') : '';
+      } while (cont);
+      return tam;
+    }
+
+    const b = await req.json();
+    if (b.accion === 'uso') {
+      if (yo.rol !== 'admin') return resp({ error: 'Solo un administrador puede ver esto.' }, 403);
+      const tam = await guardado();
+      let bytes = 0; tam.forEach((v) => (bytes += v));
+      return resp({ bytes, archivos: tam.size, tope: TOPE });
+    }
+
+    if (b.accion === 'subir') {
+      if (yo.rol !== 'admin') return resp({ error: 'Solo un administrador puede subir archivos.' }, 403);
+      const archivos: { ruta: string; bytes: number }[] = (Array.isArray(b.archivos) ? b.archivos : []).slice(0, 50).map((a: { ruta: unknown; bytes: unknown }) => ({ ruta: String(a.ruta), bytes: Math.floor(Number(a.bytes)) }));
+      if (!archivos.length || archivos.some((a) => !valida(a.ruta) || !(a.bytes > 0))) return resp({ error: 'Archivos no válidos.' }, 400);
+      if (archivos.some((a) => a.bytes > MAX_ARCHIVO)) return resp({ error: 'Un archivo pasa de 300 MB. Hay que comprimirlo o dividirlo.' }, 400);
+      const tam = await guardado();
+      let total = 0; tam.forEach((v) => (total += v));
+      for (const a of archivos) total += a.bytes - (tam.get(a.ruta) || 0);   // reemplazar un archivo descuenta el anterior
+      if (total > TOPE) return resp({ error: `No hay espacio: quedaría en ${(total / 1024 ** 3).toFixed(2)} GB y el tope es 8 GB.` }, 413);
+      const urls = await Promise.all(archivos.map(async (a) => {
+        const u = new URL(objeto(a.ruta)); u.searchParams.set('X-Amz-Expires', '3600');
+        return (await r2.sign(new Request(u, { method: 'PUT' }), { aws: { signQuery: true } })).url;
+      }));
+      return resp({ urls, total_despues: total, tope: TOPE });
+    }
+
+    // ver
+    const rutas: string[] = (Array.isArray(b.rutas) ? b.rutas : []).map(String).slice(0, 50);
+    if (!rutas.length || rutas.some((r) => !valida(r))) return resp({ error: 'Rutas no válidas.' }, 400);
     const urls = await Promise.all(rutas.map(async (r) => {
-      const u = new URL(`${endpoint}/${bucket}/${r.split('/').map(encodeURIComponent).join('/')}`);
-      u.searchParams.set('X-Amz-Expires', String(segundos));
-      const firmado = await r2.sign(new Request(u, { method: subir ? 'PUT' : 'GET' }), { aws: { signQuery: true } });
-      return firmado.url;
+      const u = new URL(objeto(r)); u.searchParams.set('X-Amz-Expires', String(6 * 3600));
+      return (await r2.sign(new Request(u, { method: 'GET' }), { aws: { signQuery: true } })).url;
     }));
     return resp({ urls });
   } catch (_e) {

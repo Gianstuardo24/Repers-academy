@@ -241,3 +241,9 @@ export async function cambiarRol(id, rol) {
   if (PRUEBA) { const us = usuariosPrueba(); us.find((u) => u.id === id).rol = rol; LS.set('ra_usuarios', us); return; }
   await funcion('academia-admin', { accion: 'rol', id, rol }, true);
 }
+
+// ---------- espacio usado por videos y audios (solo administración) ----------
+export async function usoArchivos() {
+  if (PRUEBA) return { bytes: 0.13 * 1024 ** 3, archivos: 31, tope: 8 * 1024 ** 3 };
+  return funcion('academia-media', { accion: 'uso' }, true);
+}

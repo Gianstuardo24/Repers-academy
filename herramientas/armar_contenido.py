@@ -80,7 +80,7 @@ for sid, stit, ssub, ids in SECCIONES:
 
 # Paso 4: video profesional + transcripción con tiempos + capítulos del video
 d = json.load(open(CAP4 / "datos.json"))
-partes = json.load(open(CAP4 / "pagina/web/partes.json"))
+partes = json.load(open(CAP4 / "web_v2/partes.json" if (CAP4 / "web_v2/partes.json").exists() else CAP4 / "pagina/web/partes.json"))
 sents = json.load(open("/home/claude/academy/cap04/sentences.json"))
 bloques, j, tr = d["frases"], 0, []
 norm = lambda s: re.sub(r"[^a-z0-9áéíóúñü]", "", s.lower())
