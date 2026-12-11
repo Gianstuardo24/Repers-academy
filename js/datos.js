@@ -26,7 +26,7 @@ const usuariosPrueba = () => LS.get('ra_usuarios', PRUEBA_USUARIOS);
 // ---------- Supabase ----------
 async function cliente() {
   if (sb) return sb;
-  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
+  const { createClient } = window.supabase;   // librería incluida en js/vendor (supabase-js 2.45.4, licencia MIT)
   sb = createClient(CONFIG.url, CONFIG.clave, { auth: { persistSession: true, autoRefreshToken: true } });
   return sb;
 }
