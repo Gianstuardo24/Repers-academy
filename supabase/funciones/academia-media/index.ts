@@ -28,8 +28,10 @@ Deno.serve(async (req) => {
     const { data: yo } = await admin.from('academia_perfiles').select('rol').eq('id', quien.user.id).maybeSingle();
     if (!yo) return resp({ error: 'No eres parte de la academia.' }, 403);
 
-    const endpoint = (Deno.env.get('R2_ENDPOINT') || '').replace(/\/+$/, '');
-    const bucket = Deno.env.get('R2_BUCKET') || 'repers-academy';
+    const bucket = (Deno.env.get('R2_BUCKET') || 'repers-academy').trim();
+    // acepta el endpoint con o sin el nombre del bucket al final (la «S3 API» del bucket lo trae incluido)
+    let endpoint = (Deno.env.get('R2_ENDPOINT') || '').trim().replace(/\/+$/, '');
+    if (endpoint.endsWith('/' + bucket)) endpoint = endpoint.slice(0, -(bucket.length + 1));
     const id = Deno.env.get('R2_ACCESS_KEY_ID'), sec = Deno.env.get('R2_SECRET_ACCESS_KEY');
     if (!endpoint || !id || !sec) return resp({ error: 'El almacenamiento de videos todavía no está configurado.' }, 503);
     const r2 = new AwsClient({ accessKeyId: id, secretAccessKey: sec, service: 's3', region: 'auto' });
