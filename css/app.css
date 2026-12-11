@@ -398,3 +398,10 @@ h1,h2,h3{line-height:1.2;margin:0;letter-spacing:-.01em}
 .cuenta-nueva .datos-cuenta{margin:8px 0 4px;font-size:15px}
 .cuenta-nueva small{color:var(--ink3)}
 @media (max-width:560px){.preg-act{padding:16px}.preg-act .ayuda{margin-left:0}.llave{padding:18px}}
+/* actividad como ítem del temario */
+.fila .ico.act{background:rgba(10,137,162,.12);color:var(--cian)}
+.fila.es-act .nom{font-weight:600}
+.act-info{padding-bottom:4px}
+.bajada-act{color:var(--ink2);font-size:14.5px;margin:12px 0 0}
+.mini-act{display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#0a89a2,#7b2ff7 60%,#ff4fa0)}
+.mini-act svg{width:46px;height:46px}

@@ -1,0 +1,66 @@
+[
+  {"id": "disciplina_act01", "despues_de": "01_paso00", "numero": "Actividad", "titulo": "Tu punto de partida", "tema": "Introducción y paso 0", "preguntas": [
+    {"q": "Haz tu inventario con las ocho preguntas de Aulet: conocimientos, capacidad, contactos, recursos financieros, reconocimiento, experiencia profesional, pasión por un mercado y compromiso. Una línea para cada una.", "ayuda": "Sé concreto: en compromiso, anota cuántas horas a la semana le puedes dar de verdad a Repers."},
+    {"q": "¿Qué rol te ves cumpliendo en el equipo de Repers, y qué habilidad le falta hoy al equipo que nadie cubre?", "ayuda": "Un buen equipo suma habilidades que se complementan, no copias de la misma persona."},
+    {"q": "Innovación = invento × comercialización. ¿Dónde aportas más en Repers, en el invento o en la comercialización, y qué harías concretamente ahí?", "ayuda": "Comercializar es todo lo que hace que el invento llegue a un cliente que paga; si una parte vale cero, el resultado es cero."}
+  ]},
+  {"id": "disciplina_act02", "despues_de": "03_paso02", "numero": "Actividad", "titulo": "Segmenta y elige tu mercado inicial", "tema": "Pasos 1 y 2", "preguntas": [
+    {"q": "Escribe al menos 10 grupos de usuarios finales concretos que podrían usar Repers y pásalos por los criterios de Moore. ¿Con qué 6 oportunidades te quedas?", "ayuda": "Piensa en personas, no en organizaciones: no «gimnasios», sino algo como «entrenadores con alumnos online»."},
+    {"q": "¿Repers tiene un solo tipo de cliente o es un mercado bilateral? Si es bilateral, ¿cuál es el lado crítico, el más difícil de conseguir?", "ayuda": "Por ejemplo, jugadores que usan la app y una marca o un entrenador que paga por llegar a ellos."},
+    {"q": "¿Cuál eliges como mercado inicial, tu cabeza de playa, y qué dos mercados descartas con firmeza por ahora?", "ayuda": "No elijas el más grande, sino uno pequeño que puedas dominar rápido."},
+    {"q": "Revisa las tres condiciones de un mercado: ¿tus clientes compran productos parecidos, les sirve el mismo argumento de venta y se recomiendan entre sí?", "ayuda": "Si alguna es no, sigue dividiendo, como Smart Skin Care, que pasó de cremas solares en general a triatletas."}
+  ]},
+  {"id": "disciplina_act03", "despues_de": "06_paso05", "numero": "Actividad", "titulo": "Tu usuario, tu mercado y tu personaje", "tema": "Pasos 3 a 5", "preguntas": [
+    {"q": "Describe al usuario final de Repers: datos que se puedan contar (edad, ingreso, zona, ocupación) y su psicografía (qué lo motiva, a qué le teme, a quién admira).", "ayuda": "Descríbelo como es de verdad, no como te gustaría que fuera."},
+    {"q": "Calcula el TAM de tu mercado inicial: usuarios finales × dinero al año por usuario. ¿De dónde sale cada número y en qué rango queda?", "ayuda": "Bajo 5 millones de dólares es poco; sobre 1.000 millones es señal de que debes volver a segmentar."},
+    {"q": "¿Quién es el personaje de Repers? Escribe el nombre de una persona real que lo represente y por qué.", "ayuda": "Busca a quien diría «sí, pagaría por esto» y no solo «qué interesante»."},
+    {"q": "Ordena del 1 al 4 los criterios de compra de tu personaje. ¿Qué es lo que le quita el sueño?", "ayuda": "Puede priorizar algo distinto de lo que tú crees, como le pasó al equipo de Chuck con la fiabilidad."}
+  ]},
+  {"id": "disciplina_act04", "despues_de": "09_paso08", "numero": "Actividad", "titulo": "Lo que tu cliente gana", "tema": "Pasos 6 a 8", "preguntas": [
+    {"q": "Recorre el caso de uso de tu personaje, desde que descubre Repers hasta que lo recomienda. ¿En qué 3 momentos es más probable que abandone?", "ayuda": "Por ejemplo: dar permiso a la cámara, tener espacio para moverse o volver al día siguiente."},
+    {"q": "Escribe el folleto de Repers: al menos 4 filas de característica → función → ventaja para tu personaje.", "ayuda": "Ejemplo: detección por cámara → cuenta tus repeticiones sola → ___, donde la ventaja la decide lo que a él le importa."},
+    {"q": "Escribe la propuesta de valor cuantificada de Repers en una frase con un número, apuntando a la prioridad número uno de tu personaje.", "ayuda": "Casi todo cae en mejor, más rápido o más barato."},
+    {"q": "Arma una tabla de hoy frente a con Repers, con al menos 3 filas medibles. ¿Qué cifra puedes defender hoy con pruebas?", "ayuda": "Por ejemplo minutos, días entrenados al mes, dinero o constancia; comunica la versión prudente."}
+  ]},
+  {"id": "disciplina_act05", "despues_de": "12_paso11", "numero": "Actividad", "titulo": "Primeros clientes y ventaja", "tema": "Pasos 9 a 11", "preguntas": [
+    {"q": "Escribe tus próximos 10 clientes (mejor 12 a 20): nombre real, por qué se parece a tu personaje y qué compromiso concreto les vas a pedir.", "ayuda": "Por ejemplo reservar un cupo, preinscribirse o pagar por adelantado; un «me gusta» no cuenta."},
+    {"q": "¿Cuántos de cada 10 tienen que entusiasmarse para que sigas con este mercado inicial? Decide el umbral antes de salir a preguntar.", "ayuda": "Desconfía del «todo está bien»: suele significar que el problema no le importa."},
+    {"q": "¿Cuál es la esencia de Repers, lo que a otros les costaría mucho copiar? Sepárala de los fosos, que solo retrasan a la competencia.", "ayuda": "Efecto de red, servicio, costo o experiencia de usuario; llegar primero no es una esencia."},
+    {"q": "Dibuja el gráfico de posición competitiva con las dos prioridades de tu personaje y al menos 5 alternativas, incluida no hacer nada. ¿Dónde queda Repers?", "ayuda": "El rival más duro suele ser la costumbre, el statu quo."}
+  ]},
+  {"id": "disciplina_act06", "despues_de": "15_paso14", "numero": "Actividad", "titulo": "Cómo te compran y hacia dónde creces", "tema": "Pasos 12 a 14", "preguntas": [
+    {"q": "Dibuja la unidad de toma de decisiones de Repers: campeón, usuario final, pagador, influencers y quién podría vetarlo.", "ayuda": "En LARK, el campeón era la pareja que despertaba con la alarma, no quien usaba la pulsera."},
+    {"q": "¿Hay algún incentivo perverso? Revisa si alguien de esa cadena pierde algo cuando tu personaje usa Repers.", "ayuda": "Por ejemplo, un entrenador que vea la app como reemplazo y no como ayuda."},
+    {"q": "Traza el proceso de adquisición paso a paso, desde el primer contacto hasta el primer pago. ¿En qué paso se rinde más gente y cuál eliminarías?", "ayuda": "Quitar un paso puede valer tanto como mejorar el producto."},
+    {"q": "Nombra 5 mercados siguientes para Repers y ordénalos como bolos: ¿cuál cae primero después del inicial, y por qué lo empuja?", "ayuda": "Pueden compartir personaje, canal de venta o recomendaciones."}
+  ]},
+  {"id": "disciplina_act07", "despues_de": "17_paso16", "numero": "Actividad", "titulo": "Modelo de negocio y precio", "tema": "Pasos 15 y 16", "preguntas": [
+    {"q": "¿Qué 3 modelos de negocio podrían encajar con Repers? Para cada uno: quién paga, cuánto y cuándo.", "ayuda": "Suscripción, microtransacciones, publicidad, licencias o una combinación."},
+    {"q": "¿Qué parte de Repers es gratis hoy, y en qué momento exacto un usuario sacaría la billetera?", "ayuda": "Gratis no es un modelo de negocio: no hay empresa hasta que alguien paga."},
+    {"q": "Fija un precio provisional desde el valor que recibe tu cliente y compáralo con al menos 4 alternativas que usará como referencia.", "ayuda": "El precio sale del valor para el cliente, no de lo que te costó desarrollar la app."},
+    {"q": "¿Qué condiciones darás a tus primeros clientes y qué les pedirás a cambio? ¿Qué día termina ese descuento?", "ayuda": "Es más fácil bajar un precio que subirlo: empieza alto y descuenta con fecha de término."}
+  ]},
+  {"id": "disciplina_act08", "despues_de": "20_paso19", "numero": "Actividad", "titulo": "Lo que vale un cliente y lo que cuesta", "tema": "Pasos 17 a 19", "preguntas": [
+    {"q": "Estima el valor a largo plazo (VLP) de un usuario promedio: ingresos, margen, retención y costo de capital. ¿Qué rango te da?", "ayuda": "Calcula ganancias, no ingresos, y marca como supuesto lo que no sepas."},
+    {"q": "Escribe 2 razones por las que un usuario seguiría pagando Repers en el segundo año, y la palanca que más subiría tu VLP.", "ayuda": "Si no hay razones, Repers corre el riesgo de ser una piedra mascota."},
+    {"q": "Describe tus fases de venta (misionera, mediano y largo plazo) y propón 2 mecánicas para que los usuarios traigan a otros.", "ayuda": "Lo que importa no es solo que inviten, sino que los invitados se queden."},
+    {"q": "Calcula tu costo de adquisición (CAC) y compáralo con el VLP: ¿cuántos meses estarías en la zona roja y te alcanza el dinero para cruzarla?", "ayuda": "Si la caja se acaba antes del cruce, la empresa muere aunque la idea sea buena."}
+  ]},
+  {"id": "disciplina_act09", "despues_de": "22_paso21", "numero": "Actividad", "titulo": "Tus supuestos clave", "tema": "Pasos 20 y 21", "preguntas": [
+    {"q": "Haz dos columnas, «lo sé» y «lo supongo». Escribe de 5 a 10 supuestos de Repers y ordénalos por el daño que causaría que fueran falsos.", "ayuda": "Pueden ser sobre el cliente, la propuesta de valor, cómo consigues clientes, tus costos o tus ingresos."},
+    {"q": "¿Cuánto te cuesta mantener a cada usuario activo comparado con lo que le cobras?", "ayuda": "Considera servidores, base de datos, mapas y la comisión de la tienda de apps."},
+    {"q": "Para tus 3 supuestos más peligrosos, diseña un experimento barato: qué harás, cuánto cuesta y qué resultado lo confirma o lo desmiente.", "ayuda": "Decide el criterio antes de probar, no después de ver el resultado."},
+    {"q": "¿En qué nivel de compromiso están hoy tus clientes faro: pago, depósito, carta de intenciones, piloto o «me interesa»? ¿Cómo subirías a cada uno un nivel?", "ayuda": "Fíjate en lo que están dispuestos a hacer, no en lo que dicen."}
+  ]},
+  {"id": "disciplina_act10", "despues_de": "25_paso24", "numero": "Actividad", "titulo": "Tu producto mínimo y tu plan", "tema": "Pasos 22 a 24", "preguntas": [
+    {"q": "Define el producto mínimo viable de Repers: qué valor real recibe el cliente, por qué paga y cómo te da retroalimentación. ¿Qué funciones quitarías?", "ayuda": "Tan simple como sea posible, pero no más: a veces hay que soltar lo que más te entusiasma."},
+    {"q": "¿Qué función podrías simular a mano, como en la prueba del Mago de Oz, antes de programarla?", "ayuda": "Por ejemplo, una rutina o un reto armado a mano por alguien del equipo."},
+    {"q": "¿Qué indicadores te dirán que los usuarios de verdad adoptan Repers, y qué porcentaje de paso a pago considerarás éxito?", "ayuda": "Por ejemplo partidas por semana o usuarios que vuelven a los 7 días; regalar siempre genera uso, y eso no prueba nada."},
+    {"q": "Haz un plan de 3 a 5 versiones de Repers, cada una con un mercado objetivo y una mejora clave. ¿Cómo sabrás que ya dominas tu mercado inicial?", "ayuda": "En general, una cuota dominante es un 20 % o más; si saltas antes, no derribas ningún bolo."}
+  ]},
+  {"id": "disciplina_act11", "despues_de": "26_epilogo", "numero": "Actividad final", "titulo": "Tu balance del curso", "tema": "Todo el curso", "preguntas": [
+    {"q": "Ponle nota de 1 a 5 a lo que sabes de Repers en las seis grandes preguntas: quién es tu cliente, qué haces por él, cómo te compra, cómo ganas dinero, cómo diseñas el producto y cómo escalas. ¿Cuál es la más baja?", "ayuda": "Nota alta solo si viene de clientes reales."},
+    {"q": "¿En cuál de estas áreas está más débil Repers hoy: personas, producto y clientes, dinero o dirección? ¿La vas a aprender tú o buscarás a alguien?", "ayuda": "Si ya tienes a alguien en mente, escribe su nombre."},
+    {"q": "¿Qué 3 pasos del curso cambiaron más tu forma de ver Repers, y a cuál vas a volver primero?", "ayuda": "Volver a un paso anterior con datos nuevos no es fracasar: así funciona el método."}
+  ]}
+]

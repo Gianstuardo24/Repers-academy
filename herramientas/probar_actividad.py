@@ -35,9 +35,8 @@ def salir(pg):
     pg.click("#yoBtn"); pg.click("#mSalir"); pg.wait_for_selector(".entrar")
 
 
-def actividad(pg, lid="05_paso04"):
-    pg.goto(URL + f"/?prueba#/clase/{lid}"); pg.wait_for_selector(".pestanas")
-    pg.click("button[data-p=ac]"); pg.wait_for_selector(".actividad, .llave", timeout=15000)
+def actividad(pg, lid="disciplina_act01"):
+    pg.goto(URL + f"/?prueba#/clase/{lid}"); pg.wait_for_selector(".panel .actividad, .panel .llave", timeout=15000)
 
 
 def escribir(pg, i, texto, compartir=False):
@@ -61,7 +60,7 @@ with sync_playwright() as p:
     entrar(pg, "tao", "repers"); pg.wait_for_selector(".saludo")
     ok(llaves_idb(pg) == 1, "al entrar se crea la llave y queda abierta en este navegador")
     actividad(pg)
-    ok(pg.locator(".preg-act").count() == 6, "la pestaña Actividad muestra 6 preguntas")
+    ok(pg.locator(".preg-act").count() == 3, "la actividad del inicio es un ítem propio con 3 preguntas")
     escribir(pg, 0, P1)
     escribir(pg, 1, P2, compartir=True)
     pg.screenshot(path=str(OUT / "a1_actividad.png"), full_page=True)
@@ -71,8 +70,17 @@ with sync_playwright() as p:
     f0 = next(f for f in filas if f["pregunta"] == 0); f1 = next(f for f in filas if f["pregunta"] == 1)
     ok(f0["texto"] is None and not f0["compartida"] and len(f0["cifrada"]) > 40, "privada: solo texto cifrado")
     ok(f1["texto"] == P2 and f1["compartida"], "compartida: texto abierto para el equipo")
+    # 1b. Temario: Paso 4 es podcast, sin pestaña Actividad; la actividad se completa sola al responderla entera
+    pg.goto(URL + "/?prueba#/clase/05_paso04"); pg.wait_for_selector(".rep"); pg.click(".bigplay"); pg.wait_for_timeout(1500)
+    src = pg.evaluate("(document.querySelector('.rep video')||{}).currentSrc||''")
+    ok(src.endswith("05_paso04.mp3") and pg.locator("button[data-p=ac]").count() == 0, f"Paso 4 vuelve a ser podcast y las clases no tienen pestaña Actividad ({src.split('/')[-1]})")
+    filas = pg.locator(".indice .fila.es-act").count()
+    ok(filas == 11, f"el temario muestra 11 actividades como ítems propios ({filas})")
+    actividad(pg); escribir(pg, 2, "Tercera respuesta: así se completa.")
+    pg.wait_for_timeout(800)
+    ok("Completada" in pg.inner_text("#completar"), "al responder todas las preguntas, la actividad queda completada")
     # 2. Al recargar, se descifra con la llave guardada en el navegador
-    pg.reload(); pg.click("button[data-p=ac]"); pg.wait_for_selector(".actividad")
+    pg.reload(); pg.wait_for_selector(".panel .actividad")
     ok(pg.input_value(".preg-act[data-i='0'] textarea") == P1, "al recargar, la privada se abre sin pedir contraseña")
     # 3. Mis actividades y descarga
     pg.goto(URL + "/?prueba#/actividades"); pg.wait_for_selector(".mis-act .clase-act")
@@ -83,7 +91,13 @@ with sync_playwright() as p:
     pg.screenshot(path=str(OUT / "a2_mis_actividades.png"), full_page=True)
     # 4. Curso: contador de actividades
     pg.goto(URL + "/?prueba#/curso/disciplina"); pg.wait_for_selector(".mi-avance")
-    ok("1 de 27" in pg.inner_text(".mi-avance"), "el curso cuenta 1 de 27 actividades respondidas")
+    ok("1 de 11" in pg.inner_text(".mi-avance"), "el curso cuenta 1 de 11 actividades respondidas")
+    # 4b. Inicio: si lo que sigue es una actividad, la tarjeta «Continúa» la ofrece
+    pg.goto(URL + "/?prueba#/clase/00_intro"); pg.wait_for_selector("#completar"); pg.click("#completar"); pg.wait_for_timeout(300)
+    pg.goto(URL + "/?prueba#/clase/01_paso00"); pg.wait_for_selector("#completar"); pg.click("#completar"); pg.wait_for_timeout(300)
+    pg.goto(URL + "/?prueba#/"); pg.wait_for_selector(".saludo")
+    ok(pg.locator(".seguir .mini-act").count() == 0 and "3 clases" not in pg.inner_text(".cifras"), "con la actividad hecha, «Continúa» sigue con las clases y la cifra cuenta solo clases")
+    pg.screenshot(path=str(OUT / "a2b_inicio.png"))
     salir(pg)
     ok(llaves_idb(pg) == 0, "al salir se borra la llave del navegador")
     # 5. Ana ve solo lo compartido
@@ -125,11 +139,11 @@ with sync_playwright() as p:
     pg.screenshot(path=str(OUT / "a6_recuperar.png"))
     pg.fill(".llave input[name=c]", "mala-1234"); pg.click(".llave button[type=submit]"); pg.wait_for_timeout(1500)
     ok("tampoco" in pg.inner_text(".llave .error"), "una contraseña anterior equivocada no abre nada")
-    pg.fill(".llave input[name=c]", "camila-propia-1"); pg.click(".llave button[type=submit]"); pg.wait_for_selector(".actividad")
+    pg.fill(".llave input[name=c]", "camila-propia-1"); pg.click(".llave button[type=submit]"); pg.wait_for_selector(".panel .actividad")
     ok(pg.input_value(".preg-act[data-i='0'] textarea") == "Camila privada", "con la contraseña anterior recupera su respuesta privada")
     salir(pg)
     entrar(pg, "camila", "camila-propia-2"); pg.wait_for_selector(".saludo"); actividad(pg)
-    ok(pg.locator(".actividad").count() == 1 and pg.input_value(".preg-act[data-i='0'] textarea") == "Camila privada", "la llave quedó sellada con la contraseña nueva")
+    ok(pg.locator(".panel .actividad").count() == 1 and pg.input_value(".preg-act[data-i='0'] textarea") == "Camila privada", "la llave quedó sellada con la contraseña nueva")
     # 8. Mi cuenta: cambiar contraseña pide la actual y vuelve a sellar la llave
     pg.goto(URL + "/?prueba#/cuenta"); pg.wait_for_selector("#fC")
     pg.fill("#fC input[name=actual]", "equivocada"); pg.fill("#fC input[name=a]", "camila-propia-3"); pg.fill("#fC input[name=b]", "camila-propia-3")
@@ -150,7 +164,7 @@ with sync_playwright() as p:
     entrar(pg, "ana", temp3); pg.wait_for_selector("text=Elige tu contraseña")
     pg.fill("input[name=a]", "ana-nueva-123"); pg.fill("input[name=b]", "ana-nueva-123"); pg.click("button[type=submit]")
     pg.wait_for_selector(".saludo"); actividad(pg)
-    pg.click("#deNuevo"); pg.click("#deNuevo"); pg.wait_for_selector(".actividad")
+    pg.click("#deNuevo"); pg.click("#deNuevo"); pg.wait_for_selector(".panel .actividad")
     ok(pg.input_value(".preg-act[data-i='0'] textarea") == "" and pg.input_value(".preg-act[data-i='2'] textarea") == "Ana compartida",
        "empezar de nuevo borra lo privado y conserva lo compartido")
     salir(pg)

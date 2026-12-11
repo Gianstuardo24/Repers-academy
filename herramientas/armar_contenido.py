@@ -1,6 +1,7 @@
 """Arma el contenido del curso «La disciplina de emprender» para Repers.academy.
-Lee: guiones (/home/claude/audio/guion), material de estudio (/home/claude/audio/study), audios (gclean),
-     y el video del Paso 4 (partes web + transcripción con tiempos + capítulos).
+Lee: guiones (/home/claude/audio/guion), material de estudio (/home/claude/audio/study), audios (gclean)
+     y las actividades por bloque de 2 o 3 clases (actividades_aulet.json, junto a este archivo).
+Todas las clases son podcast (audio). Las actividades son ítems propios del temario (tipo «actividad»).
 Escribe: contenido/curso.json  (curso + secciones + lecciones completas)
 Uso: python3 armar_contenido.py salida.json"""
 import json, re, subprocess, sys, pathlib
@@ -8,7 +9,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from alinear_frases import tiempos
 
 AUD = pathlib.Path("/home/claude/audio")
-CAP4 = pathlib.Path("/home/claude/academy/cap04pro")
 sal = pathlib.Path(sys.argv[1])
 
 IDS = ["00_intro", "01_paso00"] + [f"{i + 2:02d}_paso{i + 1:02d}" for i in range(24)] + ["26_epilogo"]
@@ -73,37 +73,40 @@ for sid, stit, ssub, ids in SECCIONES:
         L = {"id": id_, "curso_id": "disciplina", "seccion_id": sid, "orden": orden, "numero": numero, "titulo": tit,
              "tema": TEMA_DE.get(id_, ""), "tipo": "audio", "duracion": dur(AUD / "gclean" / f"{id_}.mp3"),
              "media": {"audio": f"disciplina/audio/{id_}.mp3"},
-             "transcripcion": frases_de(texto), "conceptos": est["conceptos"], "quiz": est["quiz"], "tarjetas": est["flashcards"],
-             "actividad": json.load(open(AUD / "study" / "reflex" / f"{id_}.json"))["preguntas"] if (AUD / "study" / "reflex" / f"{id_}.json").exists() else []}
+             "transcripcion": frases_de(texto), "conceptos": est["conceptos"], "quiz": est["quiz"], "tarjetas": est["flashcards"], "actividad": []}
         for f, s in zip(L["transcripcion"], tiempos(AUD / "gclean" / f"{id_}.mp3", [f["t"] for f in L["transcripcion"]])):
             f["s"] = s
         lecciones[id_] = L
 
-# Paso 4: video profesional + transcripción con tiempos + capítulos del video
-d = json.load(open(CAP4 / "datos.json"))
-partes = json.load(open(CAP4 / "web_v2/partes.json" if (CAP4 / "web_v2/partes.json").exists() else CAP4 / "pagina/web/partes.json"))
-sents = json.load(open("/home/claude/academy/cap04/sentences.json"))
-bloques, j, tr = d["frases"], 0, []
-norm = lambda s: re.sub(r"[^a-z0-9áéíóúñü]", "", s.lower())
-for s in sents:
-    obj, acc, ini = norm(s["t"]), "", None
-    while j < len(bloques) and len(acc) < len(obj):
-        ini = bloques[j]["a"] if ini is None else ini
-        acc += norm(bloques[j]["t"]); j += 1
-    tr.append({"t": s["t"], "p": s["p"], "s": round(ini, 2)})
-nombres = re.findall(r'capitulo="([^"]+)"', (CAP4 / "b.py").read_text())
-caps = [{"t": round(d["T"][f"b{i}"], 2), "n": n} for i, n in enumerate(nombres) if f"b{i}" in d["T"]]
-L = lecciones["05_paso04"]
-L.update({"tipo": "video", "duracion": round(d["T"]["fin"], 2), "transcripcion": tr, "capitulos": caps,
-          "media": {"partes": [{"path": f"disciplina/video/05_paso04/{p['u']}", "s": p["s"], "d": p["d"]} for p in partes],
-                    "poster": "disciplina/img/05_paso04_poster.jpg", "audio": "disciplina/audio/05_paso04.mp3"}})
+# Actividades: un ítem propio del temario después de cada bloque de 2 o 3 clases
+ACTS = json.load(open(pathlib.Path(__file__).parent / "actividades_aulet.json"))
+despues = {a["despues_de"]: a for a in ACTS}
+secciones = []
+for sid, stit, ssub, ids in SECCIONES:
+    lista = []
+    for id_ in ids:
+        lista.append(id_)
+        a = despues.get(id_)
+        if a:
+            lecciones[a["id"]] = {"id": a["id"], "curso_id": "disciplina", "seccion_id": sid, "orden": 0, "numero": a["numero"],
+                                  "titulo": a["titulo"], "tema": a["tema"], "tipo": "actividad", "duracion": 0, "media": {},
+                                  "transcripcion": [], "capitulos": [], "conceptos": [], "quiz": [], "tarjetas": [],
+                                  "actividad": a["preguntas"]}
+            lista.append(a["id"])
+    secciones.append((sid, stit, ssub, lista))
+orden = 0
+for _, _, _, lista in secciones:
+    for id_ in lista:
+        orden += 1
+        lecciones[id_]["orden"] = orden
+assert len(ACTS) == sum(1 for l in lecciones.values() if l["tipo"] == "actividad"), "alguna actividad apunta a una clase que no existe"
 
 curso = {
     "id": "disciplina", "titulo": "La disciplina de emprender", "autor": "Bill Aulet",
     "categoria": "Emprendimiento / startup", "orden": 1,
     "subtitulo": "Los 24 pasos del MIT para crear una empresa desde cero, capítulo a capítulo.",
-    "descripcion": "Basado en el libro de Bill Aulet, profesor del MIT. Cada capítulo trae su clase en audio o video, "
-                   "la transcripción, los conceptos clave, un quiz, tarjetas para tu repaso y una actividad para aplicarlo en Repers.",
+    "descripcion": "Basado en el libro de Bill Aulet, profesor del MIT. Cada capítulo trae su clase en audio, la transcripción, "
+                   "los conceptos clave, un quiz y tarjetas para tu repaso; cada 2 o 3 clases, una actividad para aplicarlo en Repers.",
     "aprender": ["Elegir un mercado inicial y describir a tu cliente con precisión",
                  "Calcular cuánto dinero hay en juego (TAM) con cifras creíbles",
                  "Diseñar tu producto a partir de lo que gana tu cliente",
@@ -111,7 +114,7 @@ curso = {
                  "Armar tu modelo de negocio y tu política de precios",
                  "Probar tus supuestos clave y lanzar un producto mínimo que se pague"],
     "portada": "disciplina/img/portada.jpg",
-    "secciones": [{"id": s, "titulo": t, "sub": u, "lecciones": ids} for s, t, u, ids in SECCIONES],
+    "secciones": [{"id": s, "titulo": t, "sub": u, "lecciones": ids} for s, t, u, ids in secciones],
 }
 sal.parent.mkdir(parents=True, exist_ok=True)
 json.dump({"cursos": [curso], "lecciones": lecciones}, open(sal, "w"), ensure_ascii=False)

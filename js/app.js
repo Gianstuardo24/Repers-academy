@@ -37,7 +37,12 @@ window.addEventListener('pagehide', guardarPendientes);
 const esAdmin = () => S.yo && S.yo.rol === 'admin' && !S.integrante;
 const curso = (id) => S.cat.find((c) => c.id === id);
 const cursoDe = (lid) => S.cat.find((c) => c.lecciones.some((l) => l.id === lid));
-const hechas = (c) => c.lecciones.filter((l) => S.prog[l.id]?.completada).length;
+// el temario mezcla clases (video o audio) y actividades; «clases» y el avance cuentan solo las clases
+const esAct = (l) => l?.tipo === 'actividad';
+const clasesDe = (c) => c.lecciones.filter((l) => !esAct(l));
+const actsDe = (c) => c.lecciones.filter(esAct);
+const actHecha = (l) => !!(S.prog[l.id]?.completada || S.act[l.id]);
+const hechas = (c) => clasesDe(c).filter((l) => S.prog[l.id]?.completada).length;
 const tarjetasPendientes = () => {
   let n = 0, h = hoy();
   for (const c of S.cat) for (const l of c.lecciones) {
@@ -178,9 +183,12 @@ function vInicio() {
   const cats = [...new Set(S.cat.map((c) => c.categoria))];
   raiz.innerHTML = `<div class="envoltura">
     <section class="saludo"><h1>Hola, ${esc(S.yo.nombre.split(' ')[0])}</h1><p>${sig ? 'Sigue donde quedaste o elige otra clase.' : '¡Terminaste todo! Repasa tus tarjetas para no olvidar.'}</p>
-      <div class="cifras"><div class="cifra"><b>${Object.values(S.prog).filter((p) => p.completada).length}</b><span>clases<br>completadas</span></div>
+      <div class="cifras"><div class="cifra"><b>${S.cat.flatMap(clasesDe).filter((l) => S.prog[l.id]?.completada).length}</b><span>clases<br>completadas</span></div>
         <div class="cifra"><b>${tarjetasPendientes()}</b><span>tarjetas<br>para hoy</span></div><div class="cifra"><b>${racha()}</b><span>días<br>seguidos</span></div></div></section>
     ${sig ? (() => {
+      if (esAct(sig)) return `<a class="tarjeta seguir" href="#/clase/${sig.id}" style="text-decoration:none">
+        <div class="mini contenedor mini-act">${ICO.act}</div>
+        <div><span class="eti">Te toca la actividad · ${esc(c0.titulo)}</span><h3>${esc(sig.numero)} · ${esc(sig.titulo)}</h3><small>${sig.nactividad} preguntas clave · ${esc(sig.tema)}</small></div></a>`;
       const p = S.prog[sig.id], f = p ? Math.min(1, p.segundos / sig.duracion) : 0;
       return `<a class="tarjeta seguir" href="#/clase/${sig.id}" style="text-decoration:none">
         <div class="mini contenedor">${portadaClase(sig)}<div class="play"><i>${ICO.video.replace('<svg', '<svg width="20" height="20" style="color:#fff;margin-left:3px"')}</i></div></div>
@@ -192,7 +200,7 @@ function vInicio() {
   </div>`;
 }
 function tarjetaCurso(c) {
-  const n = hechas(c), t = c.lecciones.length;
+  const n = hechas(c), t = clasesDe(c).length;
   return `<a class="tarjeta ccurso" href="#/curso/${c.id}"><div class="img contenedor">${portadaHTML('24', 'Bill Aulet · MIT', c.titulo, 'curso')}</div>
     <div class="cuerpo"><span class="eti">${esc(c.categoria)}</span><h3>${esc(c.titulo)}</h3><span class="autor">${esc(c.autor)} · ${t} clases · ${durTxt(c.duracion)}</span>
     <div class="prog ${n === t ? 'ok' : ''}"><i style="width:${(n / t) * 100}%"></i></div><span class="pct">${n ? `${n} de ${t} completadas` : 'Sin empezar'}</span></div></a>`;
@@ -200,17 +208,17 @@ function tarjetaCurso(c) {
 
 // ---------- curso ----------
 function filaLeccion(l, actual) {
-  const p = S.prog[l.id], ok = p?.completada, medio = p && !ok && p.segundos > 5;
-  return `<a class="fila ${actual === l.id ? 'actual' : ''}" href="#/clase/${l.id}">
-    <span class="ico ${l.tipo}">${ICO[l.tipo]}</span>
-    <span class="nom">${esc(l.numero)} · ${esc(l.titulo)}<small>${l.tipo === 'video' ? 'Video' : 'Audio'}${l.tema ? ' · ' + esc(l.tema.split(' · ')[0]) : ''}</small></span>
-    <span class="dur">${fmt(l.duracion)}</span><span class="marca ${ok ? 'ok' : medio ? 'medio' : ''}">${ok ? ICO.ok : ''}</span></a>`;
+  const p = S.prog[l.id], act = esAct(l), ok = act ? !!p?.completada : p?.completada, medio = act ? !ok && !!S.act[l.id] : p && !ok && p.segundos > 5;
+  return `<a class="fila ${act ? 'es-act' : ''} ${actual === l.id ? 'actual' : ''}" href="#/clase/${l.id}">
+    <span class="ico ${act ? 'act' : l.tipo}">${act ? ICO.act : ICO[l.tipo]}</span>
+    <span class="nom">${esc(l.numero)} · ${esc(l.titulo)}<small>${act ? `${l.nactividad} preguntas · ${esc(l.tema)}` : `${l.tipo === 'video' ? 'Video' : 'Audio'}${l.tema ? ' · ' + esc(l.tema.split(' · ')[0]) : ''}`}</small></span>
+    <span class="dur">${act ? '' : fmt(l.duracion)}</span><span class="marca ${ok ? 'ok' : medio ? 'medio' : ''}">${ok ? ICO.ok : ''}</span></a>`;
 }
 function seccionesHTML(c, actual, abrirTodas) {
   return c.secciones.map((s) => {
-    const n = s.lecciones.filter((l) => S.prog[l.id]?.completada).length, dur = s.lecciones.reduce((a, l) => a + l.duracion, 0);
+    const cl = s.lecciones.filter((l) => !esAct(l)), n = cl.filter((l) => S.prog[l.id]?.completada).length, dur = cl.reduce((a, l) => a + l.duracion, 0);
     const abierta = abrirTodas || s.lecciones.some((l) => l.id === actual);
-    return `<div class="secc ${abierta ? 'abierta' : ''}"><button type="button" aria-expanded="${abierta}"><span class="t"><b>${esc(s.titulo)}</b><small>${esc(s.sub)} · ${n}/${s.lecciones.length} · ${durTxt(dur)}</small></span><span class="flecha">${ICO.flecha}</span></button>
+    return `<div class="secc ${abierta ? 'abierta' : ''}"><button type="button" aria-expanded="${abierta}"><span class="t"><b>${esc(s.titulo)}</b><small>${esc(s.sub)} · ${n}/${cl.length} · ${durTxt(dur)}</small></span><span class="flecha">${ICO.flecha}</span></button>
       <div class="filas">${s.lecciones.map((l) => filaLeccion(l, actual)).join('')}</div></div>`;
   }).join('');
 }
@@ -219,32 +227,32 @@ function activarAcordeon(el) {
 }
 function vCurso(id) {
   const c = curso(id); if (!c) { location.hash = '#/'; return; }
-  const n = hechas(c), t = c.lecciones.length, sig = siguienteDe(c), pend = tarjetasPendientes();
-  const nv = c.lecciones.filter((l) => l.tipo === 'video').length;
+  const n = hechas(c), t = clasesDe(c).length, sig = siguienteDe(c), pend = tarjetasPendientes();
+  const nv = clasesDe(c).filter((l) => l.tipo === 'video').length, na = actsDe(c).length;
   raiz.innerHTML = `
   <section class="hero"><div class="envoltura">
     <div><div class="miga"><a href="#/">Mis cursos</a><span>›</span><span>${esc(c.categoria)}</span></div>
       <h1>${esc(c.titulo)}</h1><p class="bajada">${esc(c.subtitulo)}</p>
-      <div class="datos"><span>Basado en el libro de <b>${esc(c.autor)}</b></span><span><b>${t}</b> clases</span><span><b>${durTxt(c.duracion)}</b></span><span><b>${nv}</b> en video · <b>${t - nv}</b> en audio</span></div>
+      <div class="datos"><span>Basado en el libro de <b>${esc(c.autor)}</b></span><span><b>${t}</b> clases</span><span><b>${durTxt(c.duracion)}</b></span><span>${nv ? `<b>${nv}</b> en video · <b>${t - nv}</b> en audio` : 'Clases en audio'}</span>${na ? `<span><b>${na}</b> actividades</span>` : ''}</div>
       <div class="avance"><div class="prog ${n === t ? 'ok' : ''}"><i style="width:${(n / t) * 100}%"></i></div><small>${n} de ${t} clases completadas · ${Math.round((n / t) * 100)} %</small></div>
       <div class="acciones">${sig ? `<a class="btn pri" href="#/clase/${sig.id}">${S.prog[sig.id] ? 'Continuar' : n ? 'Seguir con' : 'Empezar'}: ${esc(sig.numero)}</a>` : '<span class="pill">Curso completado</span>'}
         ${pend ? `<a class="btn claro" href="#/repaso">Repasar ${pend} tarjeta${pend === 1 ? '' : 's'}</a>` : ''}</div></div>
     <aside class="lateral"><div class="img contenedor">${portadaHTML('24', 'Bill Aulet · MIT', c.titulo, 'curso')}</div>
       <div class="cuerpo"><h3>Este curso incluye</h3><ul>
-        <li>${ICO.video}${nv} clase${nv === 1 ? '' : 's'} en video y ${t - nv} en audio</li><li>${ICO.txt}Transcripción que sigue la voz</li>
-        <li>${ICO.quiz}Quiz en cada clase</li><li>${ICO.tarj}Tarjetas de repaso espaciado</li><li>${ICO.act}Actividad privada en cada clase</li><li>${ICO.reloj}A tu ritmo, en el teléfono o el computador</li></ul></div></aside>
+        <li>${nv ? `${ICO.video}${nv} clase${nv === 1 ? '' : 's'} en video y ${t - nv} en audio` : `${ICO.audio}${t} clases en audio`}</li><li>${ICO.txt}Transcripción que sigue la voz</li>
+        <li>${ICO.quiz}Quiz en cada clase</li><li>${ICO.tarj}Tarjetas de repaso espaciado</li>${na ? `<li>${ICO.act}${na} actividades privadas, cada 2 o 3 clases</li>` : ''}<li>${ICO.reloj}A tu ritmo, en el teléfono o el computador</li></ul></div></aside>
   </div></section>
   <div class="envoltura cuerpo-curso"><div>
     <section class="tarjeta aprender"><h2>Lo que vas a aprender</h2><ul>${c.aprender.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></section>
     <section class="contenido"><h2>Contenido del curso</h2>
-      <div class="resumen"><span>${c.secciones.length} secciones · ${t} clases · ${durTxt(c.duracion)}</span><button class="btn fant" id="todas">Abrir todas</button></div>
+      <div class="resumen"><span>${c.secciones.length} secciones · ${t} clases${na ? ` · ${na} actividades` : ''} · ${durTxt(c.duracion)}</span><button class="btn fant" id="todas">Abrir todas</button></div>
       <div id="secs">${seccionesHTML(c, sig?.id)}</div></section>
     <p class="nota" style="margin-top:22px">${esc(c.descripcion)}</p>
   </div><div><aside class="tarjeta mi-avance"><h3>Tu avance</h3>
       <div class="anillo"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--line)" stroke-width="3.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--acento)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${(n / t) * 97.4} 97.4" transform="rotate(-90 18 18)"/></svg>
         <div><b>${Math.round((n / t) * 100)} %</b><small>${n} de ${t} clases</small></div></div>
       <div class="dato"><span>Tarjetas para hoy</span><b>${pend}</b></div><div class="dato"><span>Días seguidos</span><b>${racha()}</b></div>
-      <div class="dato"><span>Actividades respondidas</span><b>${c.lecciones.filter((l) => S.act[l.id]).length} de ${c.lecciones.filter((l) => l.nactividad).length}</b></div>
+      ${na ? `<div class="dato"><span>Actividades respondidas</span><b>${actsDe(c).filter(actHecha).length} de ${na}</b></div>` : ''}
       ${sig ? `<a class="btn pri" href="#/clase/${sig.id}">${S.prog[sig.id] ? 'Continuar' : 'Ir a'} ${esc(sig.numero)}</a>` : ''}
       <a class="btn sec" href="#/actividades">Mis actividades</a></aside></div></div>`;
   activarAcordeon(raiz);
@@ -255,45 +263,80 @@ function vCurso(id) {
   });
 }
 
-// ---------- clase ----------
-async function vClase(id) {
-  const c = cursoDe(id); if (!c) { location.hash = '#/'; return; }
-  const idx = c.lecciones.findIndex((l) => l.id === id), lig = c.lecciones[idx], ant = c.lecciones[idx - 1], sig = c.lecciones[idx + 1];
-  raiz.innerHTML = '<div class="cargando"><div class="giro"></div></div>';
-  let L;
-  try { L = await D.leccion(id); } catch (e) { raiz.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; return; }
-  if (location.hash !== '#/clase/' + id) return;
-  const n = hechas(c), t = c.lecciones.length;
-  raiz.innerHTML = `<div class="clase">
-    <div class="principal">
-      <div class="barra-curso"><a href="#/curso/${c.id}">‹ ${esc(c.titulo)}</a><span class="esp"></span><span>${n} de ${t}</span><div class="prog"><i style="width:${(n / t) * 100}%"></i></div></div>
-      <div class="escenario" id="escenario"></div>
-      <div class="info"><div class="tit"><div><div class="eti">${esc(L.numero)}${L.tema ? ' · ' + esc(L.tema) : ''}</div><h1>${esc(L.titulo)}</h1></div>
-        <div class="nav-clase"><button class="completar" id="completar"></button>
-          ${ant ? `<a class="btn sec" href="#/clase/${ant.id}" title="${esc(ant.numero)}">‹ Anterior</a>` : ''}${sig ? `<a class="btn pri" href="#/clase/${sig.id}" title="${esc(sig.numero)}">Siguiente ›</a>` : ''}</div></div></div>
-      <div class="pestanas" role="tablist">
-        <button role="tab" aria-selected="true" data-p="tr">Transcripción</button><button role="tab" aria-selected="false" data-p="co">Conceptos (${L.conceptos.length})</button>
-        <button role="tab" aria-selected="false" data-p="qu">Quiz (${L.quiz.length})</button><button role="tab" aria-selected="false" data-p="ta">Tarjetas (${L.tarjetas.length})</button>
-        ${L.actividad?.length ? `<button role="tab" aria-selected="false" data-p="ac">Actividad (${L.actividad.length})</button>` : ''}</div>
-      <div class="panel" id="panel"></div>
-    </div>
-    <aside class="indice"><div class="cab-i"><b>Contenido del curso</b><span class="pill">${n}/${t}</span></div><div class="lista">${seccionesHTML(c, id)}</div></aside>
-  </div>`;
+// ---------- piezas compartidas de la clase y la actividad ----------
+const barraCurso = (c, n, t) => `<div class="barra-curso"><a href="#/curso/${c.id}">‹ ${esc(c.titulo)}</a><span class="esp"></span><span>${n} de ${t}</span><div class="prog"><i style="width:${(n / t) * 100}%"></i></div></div>`;
+const navClase = (ant, sig) => `<div class="nav-clase"><button class="completar" id="completar"></button>
+  ${ant ? `<a class="btn sec" href="#/clase/${ant.id}" title="${esc(ant.numero)}">‹ Anterior</a>` : ''}${sig ? `<a class="btn pri" href="#/clase/${sig.id}" title="${esc(sig.numero)}">Siguiente ›</a>` : ''}</div>`;
+const indiceHTML = (c, id, n, t) => `<aside class="indice"><div class="cab-i"><b>Contenido del curso</b><span class="pill">${n}/${t}</span></div><div class="lista">${seccionesHTML(c, id)}</div></aside>`;
+function activarIndice() {
   activarAcordeon(raiz.querySelector('.indice'));
-  { const lista = raiz.querySelector('.indice .lista'), f = lista.querySelector('.fila.actual'); if (f && lista.scrollHeight > lista.clientHeight) lista.scrollTop = f.offsetTop - lista.clientHeight / 2; }
-
-  // completar
-  const bC = raiz.querySelector('#completar');
+  const lista = raiz.querySelector('.indice .lista'), f = lista.querySelector('.fila.actual');
+  if (f && lista.scrollHeight > lista.clientHeight) lista.scrollTop = f.offsetTop - lista.clientHeight / 2;
+}
+// Botón «Marcar como completada» de una clase o actividad; devuelve marcar(ok, segundos)
+function prepararCompletar(c, L, sig) {
+  const id = L.id, bC = raiz.querySelector('#completar'), act = esAct(L);
   const pintarC = () => { const ok = S.prog[id]?.completada; bC.className = 'completar' + (ok ? ' ok' : ''); bC.innerHTML = ok ? `${ICO.ok.replace('<svg', '<svg width="16" height="16"')} Completada` : 'Marcar como completada'; };
   pintarC();
   async function marcar(ok, seg) {
     const antes = S.prog[id]?.completada;
     try { S.prog[id] = await D.guardarProgreso(id, seg ?? (S.prog[id]?.segundos || 0), ok); } catch (e) { aviso('No se guardó tu avance: ' + e.message); return; }
     pintarC(); pintarCabecera();
-    raiz.querySelectorAll('.indice .fila').forEach((a) => { const lid = a.getAttribute('href').split('/').pop(); const p = S.prog[lid]; const m = a.querySelector('.marca'); m.className = 'marca ' + (p?.completada ? 'ok' : p && p.segundos > 5 ? 'medio' : ''); m.innerHTML = p?.completada ? ICO.ok : ''; });
-    if (ok && !antes) aviso((L.tarjetas.length ? `¡Clase completada! Sus ${L.tarjetas.length} tarjetas ya están en tu repaso.` : '¡Clase completada!') + (L.actividad?.length && !S.act[id] ? ' Sigue con la actividad.' : ''));
+    const n = hechas(c), t = clasesDe(c).length;
+    raiz.querySelector('.indice .lista').innerHTML = seccionesHTML(c, id); activarAcordeon(raiz.querySelector('.indice'));
+    raiz.querySelector('.indice .pill').textContent = `${n}/${t}`;
+    const bc = raiz.querySelector('.barra-curso'); if (bc) bc.outerHTML = barraCurso(c, n, t);
+    if (ok && !antes) aviso(act ? '¡Actividad completada!' : (L.tarjetas.length ? `¡Clase completada! Sus ${L.tarjetas.length} tarjetas ya están en tu repaso.` : '¡Clase completada!') + (esAct(sig) ? ' Sigue con la actividad.' : ''));
   }
   bC.addEventListener('click', () => marcar(!S.prog[id]?.completada));
+  return marcar;
+}
+
+// ---------- actividad (ítem propio del temario) ----------
+function vActividadItem(c, L, ant, sig) {
+  const id = L.id, n = hechas(c), t = clasesDe(c).length;
+  raiz.innerHTML = `<div class="clase">
+    <div class="principal">
+      ${barraCurso(c, n, t)}
+      <div class="info act-info"><div class="tit"><div><div class="eti">${esc(L.numero)} · ${esc(L.tema)}</div><h1>${esc(L.titulo)}</h1></div>
+        ${navClase(ant, sig)}</div>
+        <p class="bajada-act">${L.actividad.length} preguntas clave para aplicar a Repers lo que acabas de ver. Se guardan solas mientras escribes.</p></div>
+      <div class="panel" id="panel"><div class="cargando"><div class="giro"></div></div></div>
+    </div>
+    ${indiceHTML(c, id, n, t)}
+  </div>`;
+  activarIndice();
+  const marcar = prepararCompletar(c, L, sig);
+  pintarActividad(raiz.querySelector('#panel'), L, () => location.hash === '#/clase/' + id, {
+    alResponder: (k) => { if (k >= L.actividad.length && !S.prog[id]?.completada) marcar(true); },
+  });
+}
+
+// ---------- clase ----------
+async function vClase(id) {
+  const c = cursoDe(id); if (!c) { location.hash = '#/'; return; }
+  const idx = c.lecciones.findIndex((l) => l.id === id), ant = c.lecciones[idx - 1], sig = c.lecciones[idx + 1];
+  raiz.innerHTML = '<div class="cargando"><div class="giro"></div></div>';
+  let L;
+  try { L = await D.leccion(id); } catch (e) { raiz.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; return; }
+  if (location.hash !== '#/clase/' + id) return;
+  if (esAct(L)) return vActividadItem(c, L, ant, sig);
+  const n = hechas(c), t = clasesDe(c).length;
+  raiz.innerHTML = `<div class="clase">
+    <div class="principal">
+      ${barraCurso(c, n, t)}
+      <div class="escenario" id="escenario"></div>
+      <div class="info"><div class="tit"><div><div class="eti">${esc(L.numero)}${L.tema ? ' · ' + esc(L.tema) : ''}</div><h1>${esc(L.titulo)}</h1></div>
+        ${navClase(ant, sig)}</div></div>
+      <div class="pestanas" role="tablist">
+        <button role="tab" aria-selected="true" data-p="tr">Transcripción</button><button role="tab" aria-selected="false" data-p="co">Conceptos (${L.conceptos.length})</button>
+        <button role="tab" aria-selected="false" data-p="qu">Quiz (${L.quiz.length})</button><button role="tab" aria-selected="false" data-p="ta">Tarjetas (${L.tarjetas.length})</button></div>
+      <div class="panel" id="panel"></div>
+    </div>
+    ${indiceHTML(c, id, n, t)}
+  </div>`;
+  activarIndice();
+  const marcar = prepararCompletar(c, L, sig);
 
   // reproductor (las variables de la transcripción van antes: el reproductor pinta la frase al crearse)
   let frases = [], fAct = -1, seguir = LSg('ra_seguir', true), trCaja = null;
@@ -376,28 +419,21 @@ async function vClase(id) {
         <div class="mazo">${L.tarjetas.map((k, i) => `<button class="voltear" type="button" aria-label="Tarjeta ${i + 1}"><div class="in"><div class="cara"><small>Pregunta</small>${esc(k.frente)}</div><div class="cara atras"><small>Respuesta</small>${esc(k.reverso)}</div></div></button>`).join('')}</div>`;
       panel.querySelectorAll('.voltear').forEach((b) => b.addEventListener('click', () => b.classList.toggle('vuelta')));
     },
-    ac() {
-      frases = [];
-      const t = turno;
-      panel.innerHTML = '<div class="cargando"><div class="giro"></div></div>';
-      pintarActividad(panel, L, () => t === turno && location.hash === '#/clase/' + id);
-    },
   };
-  let turno = 0;
   const tabs = raiz.querySelectorAll('.pestanas button');
-  tabs.forEach((b) => b.addEventListener('click', () => { guardarPendientes(); turno++; tabs.forEach((x) => x.setAttribute('aria-selected', x === b)); pestanas[b.dataset.p](); }));
+  tabs.forEach((b) => b.addEventListener('click', () => { tabs.forEach((x) => x.setAttribute('aria-selected', x === b)); pestanas[b.dataset.p](); }));
   pestanas.tr();
 }
 
 // ---------- actividad de la clase ----------
 const NOTA_PRIV = `<p class="nota-priv">${ICO.candado}<span><b>Privada por defecto.</b> Tus respuestas se cifran en tu navegador antes de guardarse: nadie del equipo, tampoco quien administra la academia, puede leerlas. Si activas «Compartir con el equipo» en una respuesta, el equipo la ve con tu nombre.</span></p>`;
 
-async function pintarActividad(caja, L, vigente) {
+async function pintarActividad(caja, L, vigente, op = {}) {
   const fallo = (e) => { if (vigente()) caja.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; };
   let st;
   try { st = await D.estadoLlave(); } catch (e) { return fallo(e); }
   if (!vigente()) return;
-  if (st !== 'lista') return pintarLlave(caja, st, () => pintarActividad(caja, L, vigente));
+  if (st !== 'lista') return pintarLlave(caja, st, () => pintarActividad(caja, L, vigente, op));
   let mias, otros;
   try { [mias, otros] = await Promise.all([D.misRespuestas(L.id), D.muro(L.id)]); } catch (e) { return fallo(e); }
   if (!vigente()) return;
@@ -424,6 +460,7 @@ async function pintarActividad(caja, L, vigente) {
         if (texto.trim()) conTexto.add(i); else conTexto.delete(i);
         if (conTexto.size) S.act[L.id] = conTexto.size; else delete S.act[L.id];
         est.textContent = !texto.trim() ? '' : c ? 'Compartida · guardada' : 'Privada · guardada';
+        op.alResponder?.(conTexto.size);
       }).catch((e) => { est.textContent = e.message; est.classList.add('mal'); });
     };
     ta.addEventListener('input', () => { alto(); est.classList.remove('mal'); est.textContent = 'Escribiendo…'; clearTimeout(reloj); reloj = setTimeout(guardar, 900); S.pendientes.add(guardar); });
@@ -494,11 +531,11 @@ async function vActividades() {
   if (!vigente()) return;
   const bloques = S.cat.map((c) => ({ c, ls: c.lecciones.filter((l) => lecs[l.id]).map((l) => ({ L: lecs[l.id], rs: mias.filter((r) => r.leccion_id === l.id && (r.texto || '').trim()).sort((a, b) => a.pregunta - b.pregunta) })).filter((x) => x.rs.length) })).filter((b) => b.ls.length);
   if (!bloques.length) {
-    raiz.innerHTML = marco('<div class="tarjeta vacio">Todavía no respondes ninguna actividad. Al terminar una clase, abre su pestaña «Actividad».<br><br><a class="btn pri" href="#/">Ir a mis cursos</a></div>');
+    raiz.innerHTML = marco('<div class="tarjeta vacio">Todavía no respondes ninguna actividad. Aparecen en el temario cada 2 o 3 clases.<br><br><a class="btn pri" href="#/">Ir a mis cursos</a></div>');
     return;
   }
   raiz.innerHTML = marco(`<div class="acciones-act"><button class="btn pri" id="bajar">Descargar (.md)</button><span class="nota">${mias.filter((r) => (r.texto || '').trim()).length} respuestas en ${bloques.reduce((a, b) => a + b.ls.length, 0)} clases</span></div>
-    ${bloques.map(({ c, ls }) => `<h2 class="curso-act">${esc(c.titulo)}</h2>${ls.map(({ L, rs }) => `<section class="tarjeta clase-act"><div class="cab-act"><h3>${esc(L.numero)} · ${esc(L.titulo)}</h3><a class="btn fant" href="#/clase/${L.id}">Ir a la clase ›</a></div>
+    ${bloques.map(({ c, ls }) => `<h2 class="curso-act">${esc(c.titulo)}</h2>${ls.map(({ L, rs }) => `<section class="tarjeta clase-act"><div class="cab-act"><h3>${esc(L.numero)} · ${esc(L.titulo)}</h3><a class="btn fant" href="#/clase/${L.id}">${esAct(L) ? 'Ir a la actividad' : 'Ir a la clase'} ›</a></div>
       ${rs.map((r) => `<div class="qa"><small>${r.pregunta + 1}. ${esc(L.actividad[r.pregunta]?.q || '')}${r.compartida ? ' <span class="pill comp">Compartida</span>' : ''}</small><p>${r.ilegible ? '<i>No se puede abrir (llave anterior).</i>' : esc(r.texto)}</p></div>`).join('')}</section>`).join('')}`).join('')}`);
   raiz.querySelector('#bajar').addEventListener('click', () => {
     let md = '';
