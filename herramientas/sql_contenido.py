@@ -17,11 +17,11 @@ on conflict (id) do update set titulo = excluded.titulo, autor = excluded.autor,
  descripcion = excluded.descripcion, aprender = excluded.aprender, portada = excluded.portada, secciones = excluded.secciones, orden = excluded.orden;"""]
 (out / "00_curso.sql").write_text("\n".join(sql) + "\n")
 
-COLS = ["id", "curso_id", "seccion_id", "orden", "numero", "titulo", "tema", "tipo", "duracion", "media", "transcripcion", "capitulos", "conceptos", "quiz", "tarjetas"]
-JS = {"media", "transcripcion", "capitulos", "conceptos", "quiz", "tarjetas"}
+COLS = ["id", "curso_id", "seccion_id", "orden", "numero", "titulo", "tema", "tipo", "duracion", "media", "transcripcion", "capitulos", "conceptos", "quiz", "tarjetas", "actividad"]
+JS = {"media", "transcripcion", "capitulos", "conceptos", "quiz", "tarjetas", "actividad"}
 lote, n, tam = [], 1, 0
 for L in sorted(c["lecciones"].values(), key=lambda l: l["orden"]):
-    L.setdefault("capitulos", [])
+    L.setdefault("capitulos", []); L.setdefault("actividad", [])
     vals = []
     for k in COLS:
         v = L.get(k)

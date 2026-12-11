@@ -73,7 +73,8 @@ for sid, stit, ssub, ids in SECCIONES:
         L = {"id": id_, "curso_id": "disciplina", "seccion_id": sid, "orden": orden, "numero": numero, "titulo": tit,
              "tema": TEMA_DE.get(id_, ""), "tipo": "audio", "duracion": dur(AUD / "gclean" / f"{id_}.mp3"),
              "media": {"audio": f"disciplina/audio/{id_}.mp3"},
-             "transcripcion": frases_de(texto), "conceptos": est["conceptos"], "quiz": est["quiz"], "tarjetas": est["flashcards"]}
+             "transcripcion": frases_de(texto), "conceptos": est["conceptos"], "quiz": est["quiz"], "tarjetas": est["flashcards"],
+             "actividad": json.load(open(AUD / "study" / "reflex" / f"{id_}.json"))["preguntas"] if (AUD / "study" / "reflex" / f"{id_}.json").exists() else []}
         for f, s in zip(L["transcripcion"], tiempos(AUD / "gclean" / f"{id_}.mp3", [f["t"] for f in L["transcripcion"]])):
             f["s"] = s
         lecciones[id_] = L
@@ -102,7 +103,7 @@ curso = {
     "categoria": "Emprendimiento / startup", "orden": 1,
     "subtitulo": "Los 24 pasos del MIT para crear una empresa desde cero, capítulo a capítulo.",
     "descripcion": "Basado en el libro de Bill Aulet, profesor del MIT. Cada capítulo trae su clase en audio o video, "
-                   "la transcripción, los conceptos clave, un quiz y tarjetas para tu repaso.",
+                   "la transcripción, los conceptos clave, un quiz, tarjetas para tu repaso y una actividad para aplicarlo en Repers.",
     "aprender": ["Elegir un mercado inicial y describir a tu cliente con precisión",
                  "Calcular cuánto dinero hay en juego (TAM) con cifras creíbles",
                  "Diseñar tu producto a partir de lo que gana tu cliente",

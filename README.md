@@ -2,6 +2,10 @@
 
 La academia del equipo Repers: cursos con clases en video o audio, transcripción que sigue la voz, conceptos, quiz, tarjetas de repaso y progreso por persona.
 
+## Actividad privada (v2)
+
+Cada clase trae una actividad de 6 preguntas. Las respuestas se **cifran en el navegador** (WebCrypto: AES-256-GCM, con una llave propia sellada con la contraseña de cada persona mediante PBKDF2-SHA256), así que en Supabase solo queda texto cifrado: nadie del equipo, tampoco el administrador, puede leerlas. Cada respuesta tiene un interruptor «Compartir con el equipo»; solo las compartidas se guardan también en texto abierto. Quien recibe una contraseña del administrador elige la suya al entrar. Si alguien olvida su contraseña y recibe una nueva, recupera sus respuestas privadas solo si recuerda la anterior; las compartidas no se pierden.
+
 ## Cómo está armada
 
 | Parte | Dónde vive |
@@ -12,7 +16,7 @@ La academia del equipo Repers: cursos con clases en video o audio, transcripció
 
 - `supabase/migraciones/`: tablas y reglas de seguridad (cada integrante ve solo lo suyo; el administrador ve el avance, no las respuestas).
 - `supabase/funciones/`: entrar con usuario (`academia-entrar`), administración del equipo e importación de contenido (`academia-admin`), enlaces a videos (`academia-media`) y primer administrador (`academia-inicio`).
-- `herramientas/`: armar el contenido de un curso, alinear la transcripción con el audio, cortar los videos en partes para la web y probar la web de punta a punta.
+- `herramientas/`: armar el contenido de un curso (con `sumar_actividad.py` para las preguntas), alinear la transcripción con el audio, cortar los videos en partes para la web y probar la web de punta a punta (`probar_web.py` y `probar_actividad.py`).
 
 ## Probar en el computador
 

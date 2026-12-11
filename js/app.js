@@ -15,6 +15,8 @@ const ICO = {
   quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.2v.1"/></svg>',
   tarj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/></svg>',
   reloj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  act: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  candado: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
 };
 function aviso(msg) {
   let a = document.querySelector('.aviso');
@@ -29,7 +31,9 @@ const portadaHTML = (num, etq, tit, clase = '') => `<div class="portada ${clase}
 const portadaClase = (l) => portadaHTML(numCorto(l), l.numero, l.titulo);
 
 // ---------- estado ----------
-const S = { yo: null, cat: [], prog: {}, rep: {}, integrante: LSg('ra_integrante', false), rep_ui: null };
+const S = { yo: null, cat: [], prog: {}, rep: {}, act: {}, integrante: LSg('ra_integrante', false), rep_ui: null, pendientes: new Set(), cuentaNueva: null };
+const guardarPendientes = () => { S.pendientes.forEach((f) => f()); S.pendientes.clear(); };
+window.addEventListener('pagehide', guardarPendientes);
 const esAdmin = () => S.yo && S.yo.rol === 'admin' && !S.integrante;
 const curso = (id) => S.cat.find((c) => c.id === id);
 const cursoDe = (lid) => S.cat.find((c) => c.lecciones.some((l) => l.id === lid));
@@ -62,12 +66,14 @@ async function arrancar() {
   raiz.innerHTML = '<div class="cargando"><div class="giro"></div></div>';
   try { S.yo = await D.sesionActual(); } catch { S.yo = null; }
   if (!S.yo) { cab.innerHTML = ''; return vEntrar(); }
-  try { [S.cat, S.prog, S.rep] = await Promise.all([D.catalogo(), D.progreso(), D.repaso()]); }
+  if (S.yo.clave_temporal) { cab.innerHTML = ''; return vElegirClave(); }
+  try { [S.cat, S.prog, S.rep, S.act] = await Promise.all([D.catalogo(), D.progreso(), D.repaso(), D.resumenActividades().catch(() => ({}))]); }
   catch (e) { raiz.innerHTML = `<div class="vacio">No pude cargar la academia: ${esc(e.message)}</div>`; return; }
   pintarCabecera(); ruta();
 }
 window.addEventListener('hashchange', () => { if (S.yo) ruta(); });
 function ruta() {
+  guardarPendientes();
   if (S.rep_ui) { S.rep_ui(); S.rep_ui = null; }
   const h = location.hash || '#/';
   let m;
@@ -75,6 +81,7 @@ function ruta() {
   if ((m = /^#\/curso\/([\w-]+)$/.exec(h))) vCurso(m[1]);
   else if ((m = /^#\/clase\/([\w-]+)$/.exec(h))) vClase(m[1]);
   else if (h === '#/repaso') vRepaso();
+  else if (h === '#/actividades') vActividades();
   else if (h === '#/equipo' && esAdmin()) vEquipo();
   else if (h === '#/cuenta') vCuenta();
   else vInicio();
@@ -104,12 +111,13 @@ function abrirMenu(btn) {
   m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
   m.innerHTML = `<div class="quien"><b>${esc(S.yo.nombre)}</b><span>@${esc(S.yo.usuario)} · ${S.yo.rol === 'admin' ? 'administrador' : 'integrante'}</span></div>
     ${S.yo.rol === 'admin' ? `<button role="menuitem" id="mInt">Ver como integrante <span class="interr ${S.integrante ? 'on' : ''}"></span></button>` : ''}
+    <a role="menuitem" href="#/actividades">Mis actividades</a>
     <a role="menuitem" href="#/cuenta">Mi cuenta</a>
     <button role="menuitem" id="mSalir">Salir</button>`;
   pad.appendChild(m); btn.setAttribute('aria-expanded', 'true');
   m.querySelector('#mInt')?.addEventListener('click', () => modoIntegrante(!S.integrante));
-  m.querySelector('#mSalir').addEventListener('click', async () => { await D.salir(); S.yo = null; location.hash = '#/'; arrancar(); });
-  m.querySelector('a').addEventListener('click', () => m.remove());
+  m.querySelector('#mSalir').addEventListener('click', async () => { guardarPendientes(); await D.salir(); S.yo = null; location.hash = '#/'; arrancar(); });
+  m.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => m.remove()));
   const cerrar = (e) => { if (!m.contains(e.target)) { m.remove(); btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', cerrar); } };
   setTimeout(() => document.addEventListener('click', cerrar), 0);
 }
@@ -138,6 +146,30 @@ function vEntrar() {
     try { await D.entrar(f.id.value, f.clave.value); arrancar(); }
     catch (x) { er.textContent = x.message; b.disabled = false; b.textContent = 'Entrar'; }
   });
+}
+
+// ---------- primer ingreso: contraseña propia ----------
+function vElegirClave() {
+  raiz.innerHTML = `<div class="entrar"><form class="caja" novalidate>
+    <span class="logo">REPERS<b>.ACADEMY</b></span>
+    <h1>Elige tu contraseña</h1>
+    <p class="sub">Entraste con una contraseña temporal. Elige una que solo tú sepas: con ella se sellan tus respuestas privadas.</p>
+    <label class="campo"><span>Contraseña nueva</span><input name="a" type="password" autocomplete="new-password" required></label>
+    <label class="campo"><span>Repítela</span><input name="b" type="password" autocomplete="new-password" required></label>
+    <div class="error" role="alert"></div>
+    <button class="btn pri" type="submit">Guardar y entrar</button>
+    <p class="pie">Mínimo 8 caracteres. · <button type="button" class="enlace" id="salirT">Salir</button></p>
+  </form></div>`;
+  const f = raiz.querySelector('form'), er = f.querySelector('.error'), b = f.querySelector('button[type=submit]');
+  f.a.focus();
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); er.textContent = '';
+    if (f.a.value !== f.b.value) { er.textContent = 'Las contraseñas no coinciden.'; return; }
+    b.disabled = true; b.textContent = 'Guardando…';
+    try { await D.elegirClave(f.a.value); aviso('Listo: tu contraseña es solo tuya.'); arrancar(); }
+    catch (x) { er.textContent = x.message; b.disabled = false; b.textContent = 'Guardar y entrar'; }
+  });
+  f.querySelector('#salirT').addEventListener('click', async () => { await D.salir(); S.yo = null; arrancar(); });
 }
 
 // ---------- inicio ----------
@@ -200,7 +232,7 @@ function vCurso(id) {
     <aside class="lateral"><div class="img contenedor">${portadaHTML('24', 'Bill Aulet · MIT', c.titulo, 'curso')}</div>
       <div class="cuerpo"><h3>Este curso incluye</h3><ul>
         <li>${ICO.video}${nv} clase${nv === 1 ? '' : 's'} en video y ${t - nv} en audio</li><li>${ICO.txt}Transcripción que sigue la voz</li>
-        <li>${ICO.quiz}Quiz en cada clase</li><li>${ICO.tarj}Tarjetas de repaso espaciado</li><li>${ICO.reloj}A tu ritmo, en el teléfono o el computador</li></ul></div></aside>
+        <li>${ICO.quiz}Quiz en cada clase</li><li>${ICO.tarj}Tarjetas de repaso espaciado</li><li>${ICO.act}Actividad privada en cada clase</li><li>${ICO.reloj}A tu ritmo, en el teléfono o el computador</li></ul></div></aside>
   </div></section>
   <div class="envoltura cuerpo-curso"><div>
     <section class="tarjeta aprender"><h2>Lo que vas a aprender</h2><ul>${c.aprender.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></section>
@@ -212,7 +244,9 @@ function vCurso(id) {
       <div class="anillo"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--line)" stroke-width="3.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--acento)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${(n / t) * 97.4} 97.4" transform="rotate(-90 18 18)"/></svg>
         <div><b>${Math.round((n / t) * 100)} %</b><small>${n} de ${t} clases</small></div></div>
       <div class="dato"><span>Tarjetas para hoy</span><b>${pend}</b></div><div class="dato"><span>Días seguidos</span><b>${racha()}</b></div>
-      ${sig ? `<a class="btn pri" href="#/clase/${sig.id}">${S.prog[sig.id] ? 'Continuar' : 'Ir a'} ${esc(sig.numero)}</a>` : ''}</aside></div></div>`;
+      <div class="dato"><span>Actividades respondidas</span><b>${c.lecciones.filter((l) => S.act[l.id]).length} de ${c.lecciones.filter((l) => l.nactividad).length}</b></div>
+      ${sig ? `<a class="btn pri" href="#/clase/${sig.id}">${S.prog[sig.id] ? 'Continuar' : 'Ir a'} ${esc(sig.numero)}</a>` : ''}
+      <a class="btn sec" href="#/actividades">Mis actividades</a></aside></div></div>`;
   activarAcordeon(raiz);
   raiz.querySelector('#todas').addEventListener('click', (e) => {
     const abrir = e.currentTarget.textContent === 'Abrir todas';
@@ -239,7 +273,8 @@ async function vClase(id) {
           ${ant ? `<a class="btn sec" href="#/clase/${ant.id}" title="${esc(ant.numero)}">‹ Anterior</a>` : ''}${sig ? `<a class="btn pri" href="#/clase/${sig.id}" title="${esc(sig.numero)}">Siguiente ›</a>` : ''}</div></div></div>
       <div class="pestanas" role="tablist">
         <button role="tab" aria-selected="true" data-p="tr">Transcripción</button><button role="tab" aria-selected="false" data-p="co">Conceptos (${L.conceptos.length})</button>
-        <button role="tab" aria-selected="false" data-p="qu">Quiz (${L.quiz.length})</button><button role="tab" aria-selected="false" data-p="ta">Tarjetas (${L.tarjetas.length})</button></div>
+        <button role="tab" aria-selected="false" data-p="qu">Quiz (${L.quiz.length})</button><button role="tab" aria-selected="false" data-p="ta">Tarjetas (${L.tarjetas.length})</button>
+        ${L.actividad?.length ? `<button role="tab" aria-selected="false" data-p="ac">Actividad (${L.actividad.length})</button>` : ''}</div>
       <div class="panel" id="panel"></div>
     </div>
     <aside class="indice"><div class="cab-i"><b>Contenido del curso</b><span class="pill">${n}/${t}</span></div><div class="lista">${seccionesHTML(c, id)}</div></aside>
@@ -256,7 +291,7 @@ async function vClase(id) {
     try { S.prog[id] = await D.guardarProgreso(id, seg ?? (S.prog[id]?.segundos || 0), ok); } catch (e) { aviso('No se guardó tu avance: ' + e.message); return; }
     pintarC(); pintarCabecera();
     raiz.querySelectorAll('.indice .fila').forEach((a) => { const lid = a.getAttribute('href').split('/').pop(); const p = S.prog[lid]; const m = a.querySelector('.marca'); m.className = 'marca ' + (p?.completada ? 'ok' : p && p.segundos > 5 ? 'medio' : ''); m.innerHTML = p?.completada ? ICO.ok : ''; });
-    if (ok && !antes) aviso(L.tarjetas.length ? `¡Clase completada! Sus ${L.tarjetas.length} tarjetas ya están en tu repaso.` : '¡Clase completada!');
+    if (ok && !antes) aviso((L.tarjetas.length ? `¡Clase completada! Sus ${L.tarjetas.length} tarjetas ya están en tu repaso.` : '¡Clase completada!') + (L.actividad?.length && !S.act[id] ? ' Sigue con la actividad.' : ''));
   }
   bC.addEventListener('click', () => marcar(!S.prog[id]?.completada));
 
@@ -341,10 +376,142 @@ async function vClase(id) {
         <div class="mazo">${L.tarjetas.map((k, i) => `<button class="voltear" type="button" aria-label="Tarjeta ${i + 1}"><div class="in"><div class="cara"><small>Pregunta</small>${esc(k.frente)}</div><div class="cara atras"><small>Respuesta</small>${esc(k.reverso)}</div></div></button>`).join('')}</div>`;
       panel.querySelectorAll('.voltear').forEach((b) => b.addEventListener('click', () => b.classList.toggle('vuelta')));
     },
+    ac() {
+      frases = [];
+      const t = turno;
+      panel.innerHTML = '<div class="cargando"><div class="giro"></div></div>';
+      pintarActividad(panel, L, () => t === turno && location.hash === '#/clase/' + id);
+    },
   };
+  let turno = 0;
   const tabs = raiz.querySelectorAll('.pestanas button');
-  tabs.forEach((b) => b.addEventListener('click', () => { tabs.forEach((x) => x.setAttribute('aria-selected', x === b)); pestanas[b.dataset.p](); }));
+  tabs.forEach((b) => b.addEventListener('click', () => { guardarPendientes(); turno++; tabs.forEach((x) => x.setAttribute('aria-selected', x === b)); pestanas[b.dataset.p](); }));
   pestanas.tr();
+}
+
+// ---------- actividad de la clase ----------
+const NOTA_PRIV = `<p class="nota-priv">${ICO.candado}<span><b>Privada por defecto.</b> Tus respuestas se cifran en tu navegador antes de guardarse: nadie del equipo, tampoco quien administra la academia, puede leerlas. Si activas «Compartir con el equipo» en una respuesta, el equipo la ve con tu nombre.</span></p>`;
+
+async function pintarActividad(caja, L, vigente) {
+  const fallo = (e) => { if (vigente()) caja.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; };
+  let st;
+  try { st = await D.estadoLlave(); } catch (e) { return fallo(e); }
+  if (!vigente()) return;
+  if (st !== 'lista') return pintarLlave(caja, st, () => pintarActividad(caja, L, vigente));
+  let mias, otros;
+  try { [mias, otros] = await Promise.all([D.misRespuestas(L.id), D.muro(L.id)]); } catch (e) { return fallo(e); }
+  if (!vigente()) return;
+  const R = {}; mias.forEach((r) => (R[r.pregunta] = r));
+  const conTexto = new Set(mias.map((r) => r.pregunta));
+  caja.innerHTML = `<div class="actividad">${NOTA_PRIV}
+    ${L.actividad.map((q, i) => { const r = R[i] || {}; return `<div class="tarjeta preg-act" data-i="${i}">
+      <label for="ra${i}"><span class="n">${i + 1}</span><span>${esc(q.q)}</span></label>${q.ayuda ? `<p class="ayuda">${esc(q.ayuda)}</p>` : ''}
+      ${r.ilegible ? '<p class="ilegible">Esta respuesta quedó cifrada con una llave anterior y ya no se puede abrir. Si escribes de nuevo, la reemplazas.</p>' : ''}
+      <textarea id="ra${i}" rows="3" maxlength="6000" placeholder="Escribe tu respuesta…">${esc(r.ilegible ? '' : r.texto || '')}</textarea>
+      <div class="pie-act"><button type="button" class="compartir" role="switch" aria-checked="${!!r.compartida}"><span class="interr ${r.compartida ? 'on' : ''}"></span>Compartir con el equipo</button>
+        <span class="estado">${r.actualizado && !r.ilegible ? (r.compartida ? 'Compartida' : 'Privada') + ' · guardada' : ''}</span></div></div>`; }).join('')}
+    <section class="muro"><h3>Lo que compartió el equipo${otros.length ? ` <span class="pill">${otros.length}</span>` : ''}</h3>${muroHTML(L, otros)}</section></div>`;
+  caja.querySelectorAll('.preg-act').forEach((el) => {
+    const i = +el.dataset.i, ta = el.querySelector('textarea'), sw = el.querySelector('.compartir'), est = el.querySelector('.estado');
+    let comp = !!R[i]?.compartida, reloj = null, cadena = Promise.resolve();
+    const alto = () => { ta.style.height = 'auto'; ta.style.height = Math.max(ta.scrollHeight + 2, 84) + 'px'; };
+    alto();
+    const guardar = () => {
+      clearTimeout(reloj); reloj = null; S.pendientes.delete(guardar);
+      const texto = ta.value, c = comp;
+      est.classList.remove('mal'); est.textContent = 'Guardando…';
+      cadena = cadena.then(() => D.guardarRespuesta(L.id, i, texto, c)).then(() => {
+        if (texto.trim()) conTexto.add(i); else conTexto.delete(i);
+        if (conTexto.size) S.act[L.id] = conTexto.size; else delete S.act[L.id];
+        est.textContent = !texto.trim() ? '' : c ? 'Compartida · guardada' : 'Privada · guardada';
+      }).catch((e) => { est.textContent = e.message; est.classList.add('mal'); });
+    };
+    ta.addEventListener('input', () => { alto(); est.classList.remove('mal'); est.textContent = 'Escribiendo…'; clearTimeout(reloj); reloj = setTimeout(guardar, 900); S.pendientes.add(guardar); });
+    ta.addEventListener('blur', () => { if (reloj) guardar(); });
+    sw.addEventListener('click', () => {
+      comp = !comp; sw.setAttribute('aria-checked', comp); sw.firstElementChild.classList.toggle('on', comp);
+      if (ta.value.trim()) guardar(); else est.textContent = comp ? 'Se compartirá cuando escribas' : '';
+    });
+  });
+}
+
+function muroHTML(L, otros) {
+  if (!otros.length) return '<p class="nota">Todavía nadie del equipo comparte respuestas de esta clase.</p>';
+  const gente = new Map();
+  otros.forEach((r) => { if (!gente.has(r.usuario)) gente.set(r.usuario, { nombre: r.nombre, rs: [] }); gente.get(r.usuario).rs.push(r); });
+  return [...gente.values()].map((p) => `<div class="tarjeta persona"><div class="quien-muro"><span class="ini">${esc(p.nombre.trim().slice(0, 1).toUpperCase())}</span><b>${esc(p.nombre)}</b></div>
+    ${p.rs.sort((a, b) => a.pregunta - b.pregunta).map((r) => `<div class="qa"><small>${r.pregunta + 1}. ${esc(L.actividad[r.pregunta]?.q || '')}</small><p>${esc(r.texto)}</p></div>`).join('')}</div>`).join('');
+}
+
+// Pide la contraseña para abrir (o recuperar) la llave de las respuestas en este navegador.
+function pintarLlave(caja, st, alAbrir) {
+  if (st === 'sin-cifrado') {
+    caja.innerHTML = '<div class="tarjeta llave"><h3>Tu navegador no puede cifrar tus respuestas</h3><p>Para responder de forma privada, abre la academia en una versión reciente de Chrome, Safari, Edge o Firefox, fuera del modo incógnito.</p></div>';
+    return;
+  }
+  const otra = st === 'otra';
+  caja.innerHTML = `<form class="tarjeta llave" novalidate><span class="ico-llave">${ICO.candado}</span>
+    <h3>${otra ? 'Tus respuestas están selladas con tu contraseña anterior' : 'Abre tus respuestas privadas'}</h3>
+    <p>${otra ? 'Pasa cuando el administrador te da una contraseña nueva. Si recuerdas la anterior, escríbela para recuperarlas.' : 'Están cifradas con tu contraseña. Escríbela para abrirlas en este navegador.'}</p>
+    <label class="campo"><span>${otra ? 'Contraseña anterior' : 'Tu contraseña de la academia'}</span><input name="c" type="password" autocomplete="${otra ? 'off' : 'current-password'}"></label>
+    <div class="error" role="alert"></div>
+    <div class="acc"><button class="btn pri" type="submit">${otra ? 'Recuperar' : 'Abrir'}</button></div>
+    ${otra ? '<div class="de-nuevo"><p><b>¿No la recuerdas?</b> Empieza de nuevo: tus respuestas compartidas se mantienen, pero las privadas anteriores se borran, porque nadie puede abrirlas.</p><button type="button" class="btn sec" id="deNuevo">Empezar de nuevo</button></div>' : ''}
+  </form>`;
+  const f = caja.querySelector('form'), er = f.querySelector('.error'), b = f.querySelector('button[type=submit]');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); er.textContent = ''; b.disabled = true; b.textContent = otra ? 'Recuperando…' : 'Abriendo…';
+    try {
+      if (otra) { await D.recuperarLlave(f.c.value); alAbrir(); }
+      else if ((await D.desbloquear(f.c.value)) === 'otra') pintarLlave(caja, 'otra', alAbrir);
+      else alAbrir();
+    } catch (x) { er.textContent = x.message; b.disabled = false; b.textContent = otra ? 'Recuperar' : 'Abrir'; }
+  });
+  caja.querySelector('#deNuevo')?.addEventListener('click', async (e) => {
+    const bt = e.currentTarget;
+    if (!bt.dataset.seguro) { bt.dataset.seguro = '1'; bt.textContent = 'Sí, borrar las privadas y empezar de nuevo'; bt.classList.add('peligro'); return; }
+    bt.disabled = true;
+    try { await D.empezarDeNuevo(); S.act = await D.resumenActividades().catch(() => S.act); aviso('Listo: tus respuestas tienen una llave nueva.'); alAbrir(); }
+    catch (x) { er.textContent = x.message; bt.disabled = false; }
+  });
+}
+
+// ---------- mis actividades ----------
+async function vActividades() {
+  raiz.innerHTML = '<div class="cargando"><div class="giro"></div></div>';
+  const vigente = () => location.hash === '#/actividades';
+  const marco = (cuerpo) => `<div class="pagina mis-act"><h1>Mis actividades</h1><p class="sub">Tus respuestas de todas las clases. Solo tú las ves, salvo las que compartiste.</p>${cuerpo}</div>`;
+  let st;
+  try { st = await D.estadoLlave(); } catch (e) { raiz.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; return; }
+  if (!vigente()) return;
+  if (st !== 'lista') { raiz.innerHTML = marco('<div id="llave"></div>'); pintarLlave(raiz.querySelector('#llave'), st, () => vActividades()); return; }
+  let mias, lecs = {};
+  try {
+    mias = await D.misRespuestas();
+    const ids = [...new Set(mias.map((r) => r.leccion_id))];
+    (await Promise.all(ids.map((lid) => D.leccion(lid)))).forEach((L) => (lecs[L.id] = L));
+  } catch (e) { raiz.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; return; }
+  if (!vigente()) return;
+  const bloques = S.cat.map((c) => ({ c, ls: c.lecciones.filter((l) => lecs[l.id]).map((l) => ({ L: lecs[l.id], rs: mias.filter((r) => r.leccion_id === l.id && (r.texto || '').trim()).sort((a, b) => a.pregunta - b.pregunta) })).filter((x) => x.rs.length) })).filter((b) => b.ls.length);
+  if (!bloques.length) {
+    raiz.innerHTML = marco('<div class="tarjeta vacio">Todavía no respondes ninguna actividad. Al terminar una clase, abre su pestaña «Actividad».<br><br><a class="btn pri" href="#/">Ir a mis cursos</a></div>');
+    return;
+  }
+  raiz.innerHTML = marco(`<div class="acciones-act"><button class="btn pri" id="bajar">Descargar (.md)</button><span class="nota">${mias.filter((r) => (r.texto || '').trim()).length} respuestas en ${bloques.reduce((a, b) => a + b.ls.length, 0)} clases</span></div>
+    ${bloques.map(({ c, ls }) => `<h2 class="curso-act">${esc(c.titulo)}</h2>${ls.map(({ L, rs }) => `<section class="tarjeta clase-act"><div class="cab-act"><h3>${esc(L.numero)} · ${esc(L.titulo)}</h3><a class="btn fant" href="#/clase/${L.id}">Ir a la clase ›</a></div>
+      ${rs.map((r) => `<div class="qa"><small>${r.pregunta + 1}. ${esc(L.actividad[r.pregunta]?.q || '')}${r.compartida ? ' <span class="pill comp">Compartida</span>' : ''}</small><p>${r.ilegible ? '<i>No se puede abrir (llave anterior).</i>' : esc(r.texto)}</p></div>`).join('')}</section>`).join('')}`).join('')}`);
+  raiz.querySelector('#bajar').addEventListener('click', () => {
+    let md = '';
+    bloques.forEach(({ c, ls }) => {
+      md += `# Mis actividades · ${c.titulo}\n\n`;
+      ls.forEach(({ L, rs }) => { md += `## ${L.numero} · ${L.titulo}\n\n`; rs.filter((r) => !r.ilegible).forEach((r) => { md += `**${r.pregunta + 1}. ${L.actividad[r.pregunta]?.q || ''}**${r.compartida ? ' _(compartida)_' : ''}\n\n${r.texto.trim()}\n\n`; }); });
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
+    a.download = `Mis actividades - ${bloques.length === 1 ? bloques[0].c.titulo : 'Repers.academy'}.md`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
 }
 
 // ---------- repaso ----------
@@ -398,7 +565,11 @@ async function vEquipo() {
   if (location.hash !== '#/equipo') return;
   const t = S.cat[0]?.lecciones.length || 1;
   const claveAzar = () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(10)); r.forEach((x) => (s += a[x % a.length])); return s; };
+  const nueva = S.cuentaNueva;
   raiz.innerHTML = `<div class="pagina"><h1>Equipo</h1><p class="sub">Ves el avance de cada integrante, no sus respuestas.</p>
+    ${nueva ? `<div class="tarjeta cuenta-nueva" role="status"><div><b>Cuenta creada para ${esc(nueva.nombre || nueva.usuario)}.</b> Envíale estos datos:
+      <div class="datos-cuenta">Usuario: <b>${esc(nueva.usuario)}</b> · Contraseña temporal: <span class="clave-nueva">${esc(nueva.clave)}</span></div>
+      <small>Al entrar por primera vez elegirá su propia contraseña.</small></div><button class="btn fant" id="cerrarNueva">Listo</button></div>` : ''}
     <div class="tarjeta uso" id="uso"><span>Espacio de videos y audios</span><small>calculando…</small></div>
     <div class="tarjeta envtabla"><table class="tabla"><thead><tr><th>Integrante</th><th>Rol</th><th>Avance</th><th>Última actividad</th><th></th></tr></thead><tbody>
     ${gente.map((u) => `<tr data-id="${esc(u.id)}"><td><b>${esc(u.nombre)}</b><br><small style="color:var(--ink3)">@${esc(u.usuario)}</small></td><td>${u.rol === 'admin' ? 'Administrador' : 'Integrante'}</td>
@@ -411,7 +582,9 @@ async function vEquipo() {
       <label class="campo"><span>Correo (opcional)</span><input name="correo" type="email" placeholder="para entrar también con correo"></label>
       <label class="campo"><span>Contraseña temporal</span><input name="clave" value="${claveAzar()}"></label>
       <label class="campo"><span>Rol</span><select name="rol"><option value="integrante">Integrante</option><option value="admin">Administrador</option></select></label>
+      <p class="nota" style="grid-column:1/-1;margin:0">Al entrar por primera vez, la persona elige su propia contraseña. Así nadie más, tampoco tú, puede abrir sus respuestas privadas.</p>
       <div class="acc"><button class="btn pri" type="submit">Crear cuenta</button><span class="error" id="errF"></span></div></form></div>`;
+  raiz.querySelector('#cerrarNueva')?.addEventListener('click', () => { S.cuentaNueva = null; raiz.querySelector('.cuenta-nueva').remove(); });
   D.usoArchivos().then((u) => {
     const gb = (x) => (x / 1024 ** 3).toLocaleString('es-CL', { maximumFractionDigits: 2 }), f = Math.min(1, u.bytes / u.tope);
     raiz.querySelector('#uso').innerHTML = `<span>Espacio de videos y audios</span><b>${gb(u.bytes)} GB de ${gb(u.tope)} GB</b><div class="prog ${f > 0.85 ? '' : 'ok'}"><i style="width:${f * 100}%"></i></div><small>${u.archivos} archivos · la web no deja subir más allá del tope, así que nunca se cobra</small>`;
@@ -420,13 +593,13 @@ async function vEquipo() {
   f.addEventListener('submit', async (e) => {
     e.preventDefault(); const er = raiz.querySelector('#errF'); er.textContent = '';
     const datos = Object.fromEntries(new FormData(f));
-    try { await D.crearIntegrante(datos); aviso(`Cuenta creada. Envíale a ${datos.nombre || datos.usuario}: usuario ${datos.usuario} · contraseña ${datos.clave}`); vEquipo(); }
+    try { await D.crearIntegrante(datos); S.cuentaNueva = { usuario: datos.usuario.trim().toLowerCase(), nombre: datos.nombre, clave: datos.clave }; vEquipo(); }
     catch (x) { er.textContent = x.message; }
   });
   raiz.querySelectorAll('tr[data-id] button').forEach((b) => b.addEventListener('click', async () => {
     const id = b.closest('tr').dataset.id, u = gente.find((x) => x.id === id);
     try {
-      if (b.dataset.a === 'clave') { const c = claveAzar(); await D.nuevaClave(id, c); b.closest('td').innerHTML = `Nueva: <span class="clave-nueva">${esc(c)}</span>`; }
+      if (b.dataset.a === 'clave') { const c = claveAzar(); await D.nuevaClave(id, c); b.closest('td').innerHTML = `Temporal: <span class="clave-nueva">${esc(c)}</span><br><small style="color:var(--ink3)">al entrar elegirá la suya</small>`; }
       else { await D.cambiarRol(id, u.rol === 'admin' ? 'integrante' : 'admin'); vEquipo(); }
     } catch (x) { aviso(x.message); }
   }));
@@ -437,8 +610,11 @@ function vCuenta() {
   const tema = LSg('ra_tema', 'sistema');
   raiz.innerHTML = `<div class="pagina" style="max-width:640px"><h1>Mi cuenta</h1><p class="sub">@${esc(S.yo.usuario)} · ${S.yo.rol === 'admin' ? 'administrador' : 'integrante'}</p>
     <form class="tarjeta formu" id="fN" novalidate><h2>Tu nombre</h2><label class="campo"><span>Nombre</span><input name="nombre" value="${esc(S.yo.nombre)}"></label><div class="acc"><button class="btn pri">Guardar</button></div></form>
-    <form class="tarjeta formu" id="fC" novalidate><h2>Cambiar contraseña</h2><label class="campo"><span>Nueva contraseña</span><input name="a" type="password" autocomplete="new-password"></label>
-      <label class="campo"><span>Repítela</span><input name="b" type="password" autocomplete="new-password"></label><div class="acc"><button class="btn pri">Cambiar</button><span class="error"></span></div></form>
+    <form class="tarjeta formu" id="fC" novalidate><h2>Cambiar contraseña</h2><label class="campo"><span>Contraseña actual</span><input name="actual" type="password" autocomplete="current-password"></label>
+      <label class="campo"><span>Nueva contraseña</span><input name="a" type="password" autocomplete="new-password"></label>
+      <label class="campo"><span>Repítela</span><input name="b" type="password" autocomplete="new-password"></label>
+      <p class="nota" style="grid-column:1/-1;margin:0">Con tu contraseña se sellan tus respuestas privadas: al cambiarla, se vuelven a sellar con la nueva.</p>
+      <div class="acc"><button class="btn pri">Cambiar</button><span class="error"></span></div></form>
     <div class="tarjeta formu"><h2>Apariencia</h2><label class="campo"><span>Tema</span><select id="tema"><option value="sistema">Como el sistema</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label></div></div>`;
   raiz.querySelector('#tema').value = tema;
   raiz.querySelector('#tema').addEventListener('change', (e) => { const v = e.target.value; LSs('ra_tema', v); if (v === 'sistema') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; });
@@ -446,7 +622,9 @@ function vCuenta() {
   raiz.querySelector('#fC').addEventListener('submit', async (e) => {
     e.preventDefault(); const er = e.target.querySelector('.error'); er.textContent = '';
     if (e.target.a.value !== e.target.b.value) { er.textContent = 'Las contraseñas no coinciden.'; return; }
-    try { await D.cambiarClave(e.target.a.value); e.target.reset(); aviso('Contraseña cambiada.'); } catch (x) { er.textContent = x.message; }
+    const bt = e.target.querySelector('button'); bt.disabled = true;
+    try { await D.cambiarClave(e.target.actual.value, e.target.a.value); e.target.reset(); aviso('Contraseña cambiada.'); } catch (x) { er.textContent = x.message; }
+    bt.disabled = false;
   });
 }
 

@@ -346,3 +346,55 @@ h1,h2,h3{line-height:1.2;margin:0;letter-spacing:-.01em}
 .uso b{font-size:15px;justify-self:end}
 .uso .prog{grid-column:1/-1;height:8px}
 .uso small{grid-column:1/-1;color:var(--ink3);font-size:12.5px}
+
+/* ---------- actividad de la clase ---------- */
+.actividad{display:grid;gap:14px}
+.nota-priv{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border-radius:12px;background:var(--ok-suave);color:var(--ink2);font-size:13.5px;line-height:1.5}
+.nota-priv svg{width:18px;height:18px;flex:none;color:var(--ok);margin-top:1px}
+.nota-priv b{color:var(--ink)}
+.preg-act{padding:18px 20px}
+.preg-act label{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15.5px;line-height:1.45}
+.preg-act label .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--acento-suave);color:var(--acento);display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:-1px}
+.preg-act .ayuda{margin:6px 0 0 36px;font-size:13.5px;color:var(--ink3)}
+.preg-act textarea{display:block;width:100%;margin-top:12px;min-height:84px;resize:vertical;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;line-height:1.55;overflow:hidden}
+.preg-act textarea:focus{outline:none;border-color:var(--acento)}
+.preg-act .ilegible{margin:10px 0 0;font-size:13px;color:var(--oro)}
+.pie-act{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.compartir{display:inline-flex;align-items:center;gap:9px;background:none;border:0;padding:4px 0;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.compartir[aria-checked="true"]{color:var(--cian)}
+.pie-act .estado{font-size:12.5px;color:var(--ink3)}
+.pie-act .estado.mal{color:var(--mal)}
+.muro{margin-top:10px}
+.muro h3{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.persona{padding:16px 18px;margin-bottom:12px}
+.quien-muro{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.quien-muro .ini{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--neon),#7b2ff7);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.qa{padding:10px 0;border-top:1px solid var(--line)}
+.qa:first-of-type{border-top:0}
+.qa small{display:block;color:var(--ink3);font-size:12.5px;line-height:1.4;margin-bottom:4px}
+.qa p{margin:0;white-space:pre-wrap;font-size:14.5px;color:var(--ink)}
+.pill.comp{background:rgba(10,137,162,.12);color:var(--cian);margin-left:4px;padding:1px 8px;font-size:11px}
+/* llave: abrir o recuperar las respuestas */
+.llave{padding:22px;max-width:520px}
+.llave .ico-llave{width:40px;height:40px;border-radius:12px;background:var(--ok-suave);color:var(--ok);display:grid;place-items:center;margin-bottom:12px}
+.llave .ico-llave svg{width:22px;height:22px}
+.llave h3{font-size:17px;margin-bottom:6px}
+.llave p{color:var(--ink2);font-size:14px;margin:0 0 14px}
+.llave .campo input{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:15px}
+.llave .acc{display:flex;gap:10px}
+.de-nuevo{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.de-nuevo p{font-size:13.5px}
+.btn.peligro{border-color:var(--mal);color:var(--mal)}
+/* mis actividades */
+.acciones-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.acciones-act .nota{margin:0}
+.curso-act{font-size:19px;margin:22px 0 12px}
+.clase-act{padding:18px 20px;margin-bottom:14px}
+.cab-act{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.cab-act h3{font-size:16px}
+/* primer ingreso y equipo */
+.enlace{background:none;border:0;padding:0;color:var(--acento);font-weight:600;font-size:inherit;text-decoration:underline;text-underline-offset:2px}
+.cuenta-nueva{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px;margin-bottom:18px;border-left:4px solid var(--ok)}
+.cuenta-nueva .datos-cuenta{margin:8px 0 4px;font-size:15px}
+.cuenta-nueva small{color:var(--ink3)}
+@media (max-width:560px){.preg-act{padding:16px}.preg-act .ayuda{margin-left:0}.llave{padding:18px}}

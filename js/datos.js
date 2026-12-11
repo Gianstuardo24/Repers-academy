@@ -1,10 +1,15 @@
 // Capa de datos de Repers.academy: Supabase en producción, o modo de prueba local si no hay configuración.
 import { CONFIG } from './config.js';
+import * as C from './cifrado.js';
 
 const PRUEBA = !CONFIG.url || new URLSearchParams(location.search).has('prueba');
 const T = (n) => 'academia_' + n;
-let sb = null, yo = null, cacheCatalogo = null;
+let sb = null, yo = null, cacheCatalogo = null, nombres = null;
 const cacheLeccion = new Map();
+// llave de las respuestas de la actividad en esta sesión (ver cifrado.js)
+let llave = null;          // abierta y no extraíble
+let claveSesion = null;    // solo si la llave quedó sellada con otra contraseña: para volver a sellarla al recuperarla
+let llaveRevisada = false; // la llave guardada en el navegador ya se comparó con la de la base
 
 // ---------- utilidades del modo de prueba ----------
 const LS = {
@@ -52,13 +57,13 @@ export async function sesionActual() {
   if (PRUEBA) {
     const id = LS.get('ra_sesion', null);
     const u = usuariosPrueba().find((x) => x.id === id);
-    yo = u ? { id: u.id, usuario: u.usuario, nombre: u.nombre, rol: u.rol } : null;
+    yo = u ? { id: u.id, usuario: u.usuario, nombre: u.nombre, rol: u.rol, clave_temporal: !!u.clave_temporal } : null;
     return yo;
   }
   const s = await cliente();
   const { data } = await s.auth.getSession();
   if (!data.session) { yo = null; return null; }
-  const { data: p, error } = await s.from(T('perfiles')).select('id,usuario,nombre,rol').eq('id', data.session.user.id).maybeSingle();
+  const { data: p, error } = await s.from(T('perfiles')).select('id,usuario,nombre,rol,clave_temporal').eq('id', data.session.user.id).maybeSingle();
   if (error || !p) { yo = null; return null; }
   yo = p;
   return yo;
@@ -71,36 +76,89 @@ export async function entrar(id, clave) {
     const u = usuariosPrueba().find((x) => (x.usuario === id || x.correo === id) && x.clave === clave);
     if (!u) throw new Error('Usuario o contraseña incorrectos.');
     LS.set('ra_sesion', u.id);
-    return sesionActual();
-  }
-  const s = await cliente();
-  if (id.includes('@')) {
-    const { error } = await s.auth.signInWithPassword({ email: id, password: clave });
-    if (error) throw new Error('Usuario o contraseña incorrectos.');
   } else {
-    const j = await funcion('academia-entrar', { usuario: id, clave }, false).catch(() => { throw new Error('Usuario o contraseña incorrectos.'); });
-    const { error } = await s.auth.setSession({ access_token: j.access_token, refresh_token: j.refresh_token });
-    err(error, 'No se pudo abrir la sesión.');
+    const s = await cliente();
+    if (id.includes('@')) {
+      const { error } = await s.auth.signInWithPassword({ email: id, password: clave });
+      if (error) throw new Error('Usuario o contraseña incorrectos.');
+    } else {
+      const j = await funcion('academia-entrar', { usuario: id, clave }, false).catch(() => { throw new Error('Usuario o contraseña incorrectos.'); });
+      const { error } = await s.auth.setSession({ access_token: j.access_token, refresh_token: j.refresh_token });
+      err(error, 'No se pudo abrir la sesión.');
+    }
   }
   const p = await sesionActual();
   if (!p) throw new Error('Tu cuenta todavía no tiene perfil en la academia. Pídeselo al administrador.');
+  await prepararLlave(clave);
   return p;
 }
 
 export async function salir() {
-  cacheCatalogo = null; cacheLeccion.clear();
+  cacheCatalogo = null; cacheLeccion.clear(); nombres = null;
+  if (yo) await C.borrarLocal(yo.id);
+  llave = null; claveSesion = null; llaveRevisada = false;
   if (PRUEBA) { LS.del('ra_sesion'); yo = null; return; }
   const s = await cliente();
   await s.auth.signOut();
   yo = null;
 }
 
-export async function cambiarClave(nueva) {
-  if (!nueva || nueva.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
+// Comprueba que la contraseña sea la de tu cuenta (sin cerrar tu sesión).
+async function verificarClave(clave) {
+  if (PRUEBA) { const u = usuariosPrueba().find((x) => x.id === yo.id); if (!u || u.clave !== clave) throw new Error('Esa no es tu contraseña.'); return; }
+  const s = await cliente();
+  const { data } = await s.auth.getUser();
+  const correo = data?.user?.email;
+  if (!correo) throw new Error('No pude comprobar tu contraseña. Sal y vuelve a entrar.');
+  const { error } = await s.auth.signInWithPassword({ email: correo, password: clave });
+  if (error) throw new Error('Esa no es tu contraseña.');
+}
+
+async function ponerClave(nueva) {
   if (PRUEBA) { const us = usuariosPrueba(); us.find((u) => u.id === yo.id).clave = nueva; LS.set('ra_usuarios', us); return; }
   const s = await cliente();
   const { error } = await s.auth.updateUser({ password: nueva });
-  err(error, 'No se pudo cambiar la contraseña.');
+  if (error) {
+    console.error(error);
+    throw new Error(/same|different/i.test(error.message) ? 'La contraseña nueva tiene que ser distinta de la anterior.'
+      : /weak|short|least|characters/i.test(error.message) ? 'Esa contraseña es muy débil: usa al menos 8 caracteres.' : 'No se pudo cambiar la contraseña.');
+  }
+}
+
+// Mi cuenta: pide la contraseña actual para volver a sellar la llave de tus respuestas con la nueva.
+export async function cambiarClave(actual, nueva) {
+  if (!actual) throw new Error('Escribe tu contraseña actual.');
+  if (!nueva || nueva.length < 8) throw new Error('La contraseña nueva debe tener al menos 8 caracteres.');
+  if (actual === nueva) throw new Error('La contraseña nueva tiene que ser distinta de la actual.');
+  await verificarClave(actual);
+  await ponerClave(nueva);
+  await despuesDeCambiarClave(actual, nueva);
+}
+
+// Primer ingreso con la contraseña temporal que dio el administrador: la persona elige la suya.
+export async function elegirClave(nueva) {
+  if (!nueva || nueva.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
+  await ponerClave(nueva);
+  await despuesDeCambiarClave(null, nueva);
+}
+
+async function despuesDeCambiarClave(anterior, nueva) {
+  try {
+    if (C.disponible()) {
+      const f = await filaLlave();
+      if (!f) await crearLlaveCon(nueva);
+      else {
+        let nf = null;
+        if (anterior) { try { nf = await C.resellar(f, anterior, nueva); } catch { } }
+        if (nf) { await guardarFilaLlave(nf); if (!llave) await usarLlave(await C.abrirLlave(nf, nueva)); }
+        else claveSesion = nueva;   // sellada con otra contraseña: la pestaña Actividad ofrece recuperarla
+      }
+    }
+  } catch (e) { console.error(e); }
+  if (!yo.clave_temporal) return;
+  if (PRUEBA) { const us = usuariosPrueba(); us.find((u) => u.id === yo.id).clave_temporal = false; LS.set('ra_usuarios', us); }
+  else { const s = await cliente(); const { error } = await s.from(T('perfiles')).update({ clave_temporal: false }).eq('id', yo.id); err(error, 'Tu contraseña cambió, pero no pude guardarlo en tu perfil.'); }
+  yo.clave_temporal = false;
 }
 
 export async function cambiarNombre(nombre) {
@@ -120,7 +178,7 @@ export async function catalogo() {
   if (PRUEBA) {
     const c = await contenido();
     cursos = c.cursos;
-    lecciones = Object.values(c.lecciones).map(({ id, curso_id, seccion_id, orden, numero, titulo, tema, tipo, duracion, tarjetas }) => ({ id, curso_id, seccion_id, orden, numero, titulo, tema, tipo, duracion, ntarjetas: (tarjetas || []).length }));
+    lecciones = Object.values(c.lecciones).map(({ id, curso_id, seccion_id, orden, numero, titulo, tema, tipo, duracion, tarjetas, actividad }) => ({ id, curso_id, seccion_id, orden, numero, titulo, tema, tipo, duracion, ntarjetas: (tarjetas || []).length, nactividad: (actividad || []).length }));
   } else {
     const s = await cliente();
     const [a, b] = await Promise.all([s.from(T('cursos')).select('*').eq('publicado', true).order('orden'), s.from(T('lecciones_lista')).select('*').order('orden')]);
@@ -199,6 +257,168 @@ export async function guardarQuiz(leccion_id, puntaje, total) {
   err(error);
 }
 
+// ---------- actividad: llave de cada persona ----------
+const ctxRespuesta = (leccion_id, pregunta) => `${yo.id}|${leccion_id}|${pregunta}`;
+
+async function filaLlave() {
+  if (PRUEBA) return LS.get('ra_llave_' + yo.id, null);
+  const s = await cliente();
+  const { data, error } = await s.from(T('llaves')).select('sal,iv,sellada,iteraciones,prueba').eq('usuario', yo.id).maybeSingle();
+  err(error);
+  return data;
+}
+async function guardarFilaLlave(f) {
+  if (PRUEBA) { LS.set('ra_llave_' + yo.id, f); return; }
+  const s = await cliente();
+  const { error } = await s.from(T('llaves')).upsert({ usuario: yo.id, ...f, actualizado: new Date().toISOString() }, { onConflict: 'usuario' });
+  err(error, 'No se pudo guardar la llave de tus respuestas.');
+}
+async function usarLlave(k) { llave = k; llaveRevisada = true; claveSesion = null; await C.guardarLocal(yo.id, k); }
+async function crearLlaveCon(clave) { const n = await C.crearLlave(clave, yo.id); await guardarFilaLlave(n.fila); await usarLlave(n.llave); }
+
+// Al entrar con contraseña: abre tu llave o, si aún no tienes, la crea. Nunca impide entrar.
+async function prepararLlave(clave) {
+  llave = null; claveSesion = null; llaveRevisada = false;
+  if (!C.disponible() || yo.clave_temporal) return;
+  try {
+    const f = await filaLlave();
+    if (!f) { await crearLlaveCon(clave); return; }
+    try { await usarLlave(await C.abrirLlave(f, clave)); } catch { claveSesion = clave; }
+  } catch (e) { console.error(e); }
+}
+
+// Para la pestaña Actividad: 'lista' | 'pedir' (falta tu contraseña) | 'otra' (sellada con una contraseña anterior) | 'sin-cifrado'
+export async function estadoLlave() {
+  if (!C.disponible()) return 'sin-cifrado';
+  if (llave && llaveRevisada) return 'lista';
+  const f = await filaLlave();
+  const local = llave || await C.leerLocal(yo.id);
+  if (local && f && await C.esLaLlave(local, f, yo.id)) { llave = local; llaveRevisada = true; return 'lista'; }
+  if (local) { llave = null; await C.borrarLocal(yo.id); }
+  return f && claveSesion ? 'otra' : 'pedir';
+}
+
+// Abre tus respuestas en este navegador con tu contraseña (o crea tu llave si aún no tienes).
+export async function desbloquear(clave) {
+  if (!clave) throw new Error('Escribe tu contraseña.');
+  const f = await filaLlave();
+  if (f) { try { await usarLlave(await C.abrirLlave(f, clave)); return 'lista'; } catch { } }
+  await verificarClave(clave);
+  if (!f) { await crearLlaveCon(clave); return 'lista'; }
+  claveSesion = clave;
+  return 'otra';
+}
+
+// La llave quedó sellada con una contraseña anterior: se abre con esa y se vuelve a sellar con la actual.
+export async function recuperarLlave(anterior) {
+  if (!claveSesion) throw new Error('Vuelve a escribir tu contraseña actual.');
+  if (!anterior) throw new Error('Escribe tu contraseña anterior.');
+  const f = await filaLlave();
+  let nf;
+  try { nf = await C.resellar(f, anterior, claveSesion); } catch { throw new Error('Esa contraseña tampoco abre tus respuestas.'); }
+  const actual = claveSesion;
+  await guardarFilaLlave(nf);
+  await usarLlave(await C.abrirLlave(nf, actual));
+}
+
+// Empezar de nuevo con una llave nueva: las respuestas compartidas se conservan; las privadas anteriores se borran.
+export async function empezarDeNuevo() {
+  if (!claveSesion) throw new Error('Vuelve a escribir tu contraseña actual.');
+  const filas = await filasPropias();
+  await crearLlaveCon(claveSesion);
+  for (const r of filas) {
+    if (r.compartida && r.texto) await escribirRespuesta(r.leccion_id, r.pregunta, { cifrada: await C.cifrar(llave, r.texto, ctxRespuesta(r.leccion_id, r.pregunta)), compartida: true, texto: r.texto });
+    else await borrarRespuesta(r.leccion_id, r.pregunta);
+  }
+}
+
+// ---------- actividad: respuestas ----------
+async function filasPropias(leccion_id) {
+  if (PRUEBA) return LS.get('ra_resp', []).filter((r) => r.usuario === yo.id && (!leccion_id || r.leccion_id === leccion_id));
+  const s = await cliente();
+  let q = s.from(T('respuestas')).select('leccion_id,pregunta,cifrada,compartida,texto,actualizado').eq('usuario', yo.id);
+  if (leccion_id) q = q.eq('leccion_id', leccion_id);
+  const { data, error } = await q;
+  err(error);
+  return data;
+}
+async function escribirRespuesta(leccion_id, pregunta, campos) {
+  const fila = { usuario: yo.id, leccion_id, pregunta, ...campos, actualizado: new Date().toISOString() };
+  if (PRUEBA) {
+    const t = LS.get('ra_resp', []).filter((r) => !(r.usuario === yo.id && r.leccion_id === leccion_id && r.pregunta === pregunta));
+    t.push(fila); LS.set('ra_resp', t); return fila;
+  }
+  const s = await cliente();
+  const { error } = await s.from(T('respuestas')).upsert(fila, { onConflict: 'usuario,leccion_id,pregunta' });
+  err(error, 'No se pudo guardar tu respuesta.');
+  return fila;
+}
+async function borrarRespuesta(leccion_id, pregunta) {
+  if (PRUEBA) { LS.set('ra_resp', LS.get('ra_resp', []).filter((r) => !(r.usuario === yo.id && r.leccion_id === leccion_id && r.pregunta === pregunta))); return; }
+  const s = await cliente();
+  const { error } = await s.from(T('respuestas')).delete().eq('usuario', yo.id).eq('leccion_id', leccion_id).eq('pregunta', pregunta);
+  err(error, 'No se pudo borrar tu respuesta.');
+}
+
+// Tus respuestas (de una clase o de todas), descifradas aquí. Si una no se puede abrir, llega con ilegible: true.
+export async function misRespuestas(leccion_id) {
+  if (!llave) throw new Error('Tus respuestas están cerradas: ábrelas con tu contraseña.');
+  const filas = await filasPropias(leccion_id);
+  return Promise.all(filas.map(async ({ cifrada, ...r }) => {
+    try { return { ...r, texto: await C.descifrar(llave, cifrada, ctxRespuesta(r.leccion_id, r.pregunta)) }; }
+    catch { return { ...r, texto: r.texto || '', ilegible: !r.texto }; }
+  }));
+}
+
+// Guarda una respuesta: siempre cifrada; si la compartes, también abierta para el equipo. Vacía = se borra.
+export async function guardarRespuesta(leccion_id, pregunta, texto, compartida) {
+  if (!llave) throw new Error('Tus respuestas están cerradas: ábrelas con tu contraseña.');
+  texto = String(texto || '').slice(0, 6000);
+  if (!texto.trim()) { await borrarRespuesta(leccion_id, pregunta); return null; }
+  const cifrada = await C.cifrar(llave, texto, ctxRespuesta(leccion_id, pregunta));
+  return escribirRespuesta(leccion_id, pregunta, { cifrada, compartida: !!compartida, texto: compartida ? texto : null });
+}
+
+// Cuántas preguntas respondiste en cada clase (sin abrir nada).
+export async function resumenActividades() {
+  let filas;
+  if (PRUEBA) filas = LS.get('ra_resp', []).filter((r) => r.usuario === yo.id);
+  else {
+    const s = await cliente();
+    const { data, error } = await s.from(T('respuestas')).select('leccion_id,pregunta').eq('usuario', yo.id);
+    err(error); filas = data;
+  }
+  const out = {};
+  filas.forEach((r) => (out[r.leccion_id] = (out[r.leccion_id] || 0) + 1));
+  return out;
+}
+
+async function nombresEquipo() {
+  if (nombres) return nombres;
+  if (PRUEBA) nombres = Object.fromEntries(usuariosPrueba().map((u) => [u.id, u.nombre || u.usuario]));
+  else {
+    const s = await cliente();
+    const { data, error } = await s.from(T('perfiles')).select('id,nombre,usuario');
+    err(error);
+    nombres = Object.fromEntries(data.map((u) => [u.id, u.nombre || u.usuario]));
+  }
+  return nombres;
+}
+
+// Lo que el resto del equipo compartió en una clase.
+export async function muro(leccion_id) {
+  let filas;
+  if (PRUEBA) filas = LS.get('ra_resp', []).filter((r) => r.leccion_id === leccion_id && r.compartida && r.usuario !== yo.id);
+  else {
+    const s = await cliente();
+    const { data, error } = await s.from(T('respuestas')).select('usuario,pregunta,texto,actualizado')
+      .eq('leccion_id', leccion_id).eq('compartida', true).neq('usuario', yo.id).order('actualizado', { ascending: false });
+    err(error); filas = data;
+  }
+  const n = await nombresEquipo();
+  return filas.map((r) => ({ usuario: r.usuario, nombre: n[r.usuario] || 'Alguien del equipo', pregunta: r.pregunta, texto: r.texto, actualizado: r.actualizado }));
+}
+
 // ---------- equipo (solo administración) ----------
 export async function equipo() {
   if (PRUEBA) {
@@ -225,7 +445,7 @@ export async function crearIntegrante({ usuario, nombre, correo, clave, rol }) {
   if (PRUEBA) {
     const us = usuariosPrueba();
     if (us.some((u) => u.usuario === usuario)) throw new Error('Ese usuario ya existe.');
-    us.push({ id: 'u-' + usuario, usuario, nombre: nombre || usuario, correo: correo || '', clave, rol: rol || 'integrante' });
+    us.push({ id: 'u-' + usuario, usuario, nombre: nombre || usuario, correo: correo || '', clave, rol: rol || 'integrante', clave_temporal: true });
     LS.set('ra_usuarios', us);
     return;
   }
@@ -233,7 +453,7 @@ export async function crearIntegrante({ usuario, nombre, correo, clave, rol }) {
 }
 
 export async function nuevaClave(id, clave) {
-  if (PRUEBA) { const us = usuariosPrueba(); us.find((u) => u.id === id).clave = clave; LS.set('ra_usuarios', us); return; }
+  if (PRUEBA) { const us = usuariosPrueba(); Object.assign(us.find((u) => u.id === id), { clave, clave_temporal: true }); LS.set('ra_usuarios', us); return; }
   await funcion('academia-admin', { accion: 'clave', id, clave }, true);
 }
 

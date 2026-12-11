@@ -1,4 +1,5 @@
 // Acciones del administrador: crear cuentas, dar una contraseña nueva y cambiar el rol.
+// La contraseña que da el administrador queda marcada como temporal: al entrar, la persona elige la suya.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
 const CORS = {
@@ -38,7 +39,7 @@ Deno.serve(async (req) => {
       const correo = String(b.correo || '').trim().toLowerCase() || `${usuario}@usuarios.repers.academy`;
       const { data: nu, error } = await admin.auth.admin.createUser({ email: correo, password: clave, email_confirm: true, user_metadata: { usuario, nombre } });
       if (error || !nu.user) return resp({ error: /already|registered|exists/i.test(error?.message || '') ? 'Ese correo ya tiene una cuenta.' : 'No se pudo crear la cuenta.' }, 400);
-      const { error: e2 } = await admin.from('academia_perfiles').insert({ id: nu.user.id, usuario, nombre, rol });
+      const { error: e2 } = await admin.from('academia_perfiles').insert({ id: nu.user.id, usuario, nombre, rol, clave_temporal: true });
       if (e2) { await admin.auth.admin.deleteUser(nu.user.id); return resp({ error: 'No se pudo crear el perfil.' }, 400); }
       return resp({ ok: true });
     }
@@ -50,6 +51,7 @@ Deno.serve(async (req) => {
       if (clave.length < 8) return resp({ error: 'La contraseña debe tener al menos 8 caracteres.' }, 400);
       const { error } = await admin.auth.admin.updateUserById(id, { password: clave });
       if (error) return resp({ error: 'No se pudo cambiar la contraseña.' }, 400);
+      await admin.from('academia_perfiles').update({ clave_temporal: true }).eq('id', id);
       return resp({ ok: true });
     }
     if (b.accion === 'rol') {
