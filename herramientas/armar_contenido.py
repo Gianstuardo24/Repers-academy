@@ -103,7 +103,7 @@ assert len(ACTS) == sum(1 for l in lecciones.values() if l["tipo"] == "actividad
 
 curso = {
     "id": "disciplina", "titulo": "La disciplina de emprender", "autor": "Bill Aulet",
-    "categoria": "Emprendimiento / startup", "orden": 1,
+    "categoria": "Emprendimiento / startup", "orden": 1, "tapa": {"num": "24", "etq": "Bill Aulet · MIT"},
     "subtitulo": "Los 24 pasos del MIT para crear una empresa desde cero, capítulo a capítulo.",
     "descripcion": "Basado en el libro de Bill Aulet, profesor del MIT. Cada capítulo trae su clase en audio, la transcripción, "
                    "los conceptos clave, un quiz y tarjetas para tu repaso; cada 2 o 3 clases, una actividad para aplicarlo en Repers.",

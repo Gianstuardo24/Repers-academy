@@ -10,11 +10,13 @@ for v in json.dumps(c, ensure_ascii=False).split("$j$")[1:] + json.dumps(c, ensu
     raise SystemExit("el contenido trae un delimitador $j$/$t$")
 
 cur = c["cursos"][0]
-sql = [f"""insert into public.academia_cursos (id, titulo, autor, categoria, subtitulo, descripcion, aprender, portada, secciones, orden, publicado)
+# «tapa» (número y etiqueta de la portada del curso) existe desde la migración 004
+tc, tv, tu = (", tapa", f", {J(cur['tapa'])}", ", tapa = excluded.tapa") if cur.get("tapa") else ("", "", "")
+sql = [f"""insert into public.academia_cursos (id, titulo, autor, categoria, subtitulo, descripcion, aprender, portada, secciones, orden, publicado{tc})
 values ({T(cur['id'])}, {T(cur['titulo'])}, {T(cur['autor'])}, {T(cur['categoria'])}, {T(cur['subtitulo'])}, {T(cur['descripcion'])},
- {J(cur['aprender'])}, {T(cur['portada'])}, {J(cur['secciones'])}, {cur['orden']}, true)
+ {J(cur['aprender'])}, {T(cur['portada'])}, {J(cur['secciones'])}, {cur['orden']}, true{tv})
 on conflict (id) do update set titulo = excluded.titulo, autor = excluded.autor, categoria = excluded.categoria, subtitulo = excluded.subtitulo,
- descripcion = excluded.descripcion, aprender = excluded.aprender, portada = excluded.portada, secciones = excluded.secciones, orden = excluded.orden;"""]
+ descripcion = excluded.descripcion, aprender = excluded.aprender, portada = excluded.portada, secciones = excluded.secciones, orden = excluded.orden{tu};"""]
 (out / "00_curso.sql").write_text("\n".join(sql) + "\n")
 
 COLS = ["id", "curso_id", "seccion_id", "orden", "numero", "titulo", "tema", "tipo", "duracion", "media", "transcripcion", "capitulos", "conceptos", "quiz", "tarjetas", "actividad"]
