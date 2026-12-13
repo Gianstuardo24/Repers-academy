@@ -26,9 +26,11 @@ function aviso(msg) {
 const durTxt = (s) => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
 const hoy = () => new Date().toLocaleDateString('sv-SE');
 const masDias = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
-const numCorto = (l) => { const m = /Paso (\d+)/.exec(l.numero); return m ? String(m[1]).padStart(2, '0') : l.numero.slice(0, 2).toUpperCase(); };
+const numCorto = (l) => { const m = /(?:Paso|Capítulo) (\d+)/.exec(l.numero); return m ? String(m[1]).padStart(2, '0') : l.numero.slice(0, 2).toUpperCase(); };
 const portadaHTML = (num, etq, tit, clase = '') => `<div class="portada ${clase}"><span class="num">${esc(num)}</span><span class="raya"></span><span class="txt"><small>${esc(etq)}</small><b>${esc(tit)}</b></span></div>`;
 const portadaClase = (l) => portadaHTML(numCorto(l), l.numero, l.titulo);
+// tapa de cada curso: viene con el curso ({num, etq}); si falta, el número de clases y el autor
+const portadaCurso = (c) => portadaHTML(c.tapa?.num ?? String(c.lecciones.filter((l) => l.tipo !== 'actividad').length), c.tapa?.etq ?? c.autor, c.titulo, 'curso');
 
 // ---------- estado ----------
 const S = { yo: null, cat: [], prog: {}, rep: {}, act: {}, integrante: LSg('ra_integrante', false), rep_ui: null, pendientes: new Set(), cuentaNueva: null };
@@ -178,8 +180,14 @@ function vElegirClave() {
 }
 
 // ---------- inicio ----------
+// curso para «Continúa»: el último en que hubo avance; si no hay avance, el primero que falte terminar
+function cursoActual() {
+  const ult = (c) => c.lecciones.reduce((m, l) => { const a = S.prog[l.id]?.actualizado || ''; return a > m ? a : m; }, '');
+  const pend = S.cat.filter((c) => siguienteDe(c));
+  return pend.slice().sort((a, b) => ult(b).localeCompare(ult(a)))[0] || S.cat[0];
+}
 function vInicio() {
-  const c0 = S.cat[0], sig = c0 && siguienteDe(c0);
+  const c0 = cursoActual(), sig = c0 && siguienteDe(c0);
   const cats = [...new Set(S.cat.map((c) => c.categoria))];
   raiz.innerHTML = `<div class="envoltura">
     <section class="saludo"><h1>Hola, ${esc(S.yo.nombre.split(' ')[0])}</h1><p>${sig ? 'Sigue donde quedaste o elige otra clase.' : '¡Terminaste todo! Repasa tus tarjetas para no olvidar.'}</p>
@@ -201,7 +209,7 @@ function vInicio() {
 }
 function tarjetaCurso(c) {
   const n = hechas(c), t = clasesDe(c).length;
-  return `<a class="tarjeta ccurso" href="#/curso/${c.id}"><div class="img contenedor">${portadaHTML('24', 'Bill Aulet · MIT', c.titulo, 'curso')}</div>
+  return `<a class="tarjeta ccurso" href="#/curso/${c.id}"><div class="img contenedor">${portadaCurso(c)}</div>
     <div class="cuerpo"><span class="eti">${esc(c.categoria)}</span><h3>${esc(c.titulo)}</h3><span class="autor">${esc(c.autor)} · ${t} clases · ${durTxt(c.duracion)}</span>
     <div class="prog ${n === t ? 'ok' : ''}"><i style="width:${(n / t) * 100}%"></i></div><span class="pct">${n ? `${n} de ${t} completadas` : 'Sin empezar'}</span></div></a>`;
 }
@@ -237,7 +245,7 @@ function vCurso(id) {
       <div class="avance"><div class="prog ${n === t ? 'ok' : ''}"><i style="width:${(n / t) * 100}%"></i></div><small>${n} de ${t} clases completadas · ${Math.round((n / t) * 100)} %</small></div>
       <div class="acciones">${sig ? `<a class="btn pri" href="#/clase/${sig.id}">${S.prog[sig.id] ? 'Continuar' : n ? 'Seguir con' : 'Empezar'}: ${esc(sig.numero)}</a>` : '<span class="pill">Curso completado</span>'}
         ${pend ? `<a class="btn claro" href="#/repaso">Repasar ${pend} tarjeta${pend === 1 ? '' : 's'}</a>` : ''}</div></div>
-    <aside class="lateral"><div class="img contenedor">${portadaHTML('24', 'Bill Aulet · MIT', c.titulo, 'curso')}</div>
+    <aside class="lateral"><div class="img contenedor">${portadaCurso(c)}</div>
       <div class="cuerpo"><h3>Este curso incluye</h3><ul>
         <li>${nv ? `${ICO.video}${nv} clase${nv === 1 ? '' : 's'} en video y ${t - nv} en audio` : `${ICO.audio}${t} clases en audio`}</li><li>${ICO.txt}Transcripción que sigue la voz</li>
         <li>${ICO.quiz}Quiz en cada clase</li><li>${ICO.tarj}Tarjetas de repaso espaciado</li>${na ? `<li>${ICO.act}${na} actividades privadas, cada 2 o 3 clases</li>` : ''}<li>${ICO.reloj}A tu ritmo, en el teléfono o el computador</li></ul></div></aside>

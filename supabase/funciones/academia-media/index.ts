@@ -2,6 +2,8 @@
 // 'ver':   cualquier integrante con sesión recibe enlaces temporales para reproducir.
 // 'subir': solo administradores; enlaces para subir archivos nuevos, con TOPE de espacio (nunca pasar de 8 GB).
 // 'uso':   solo administradores; cuánto espacio se usa.
+// Llave de carga (cabecera x-llave-carga): clave temporal para subir sin sesión ('subir', 'uso' y 'ver').
+//   Solo se guarda su huella SHA-256 en academia_llaves_carga; vence sola y se puede revocar.
 // Las claves de R2 viven como secretos del proyecto (R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT, R2_BUCKET).
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { AwsClient } from 'npm:aws4fetch@1.0.20';
@@ -22,11 +24,22 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return resp({ error: 'Método no permitido' }, 405);
   try {
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-    const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-    const { data: quien } = await admin.auth.getUser(token);
-    if (!quien?.user) return resp({ error: 'Tu sesión venció. Vuelve a entrar.' }, 401);
-    const { data: yo } = await admin.from('academia_perfiles').select('rol').eq('id', quien.user.id).maybeSingle();
-    if (!yo) return resp({ error: 'No eres parte de la academia.' }, 403);
+    let yo: { rol: string };
+    const llave = (req.headers.get('x-llave-carga') || '').trim();
+    if (llave) {
+      const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(llave));
+      const huella = Array.from(new Uint8Array(dig)).map((x) => x.toString(16).padStart(2, '0')).join('');
+      const { data: k } = await admin.from('academia_llaves_carga').select('expira, revocada').eq('huella', huella).maybeSingle();
+      if (!k || k.revocada || new Date(k.expira) < new Date()) return resp({ error: 'La llave de carga no es válida o venció.' }, 401);
+      yo = { rol: 'admin' };   // la llave solo llega a subir, ver y uso: no toca cuentas ni contenido
+    } else {
+      const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+      const { data: quien } = await admin.auth.getUser(token);
+      if (!quien?.user) return resp({ error: 'Tu sesión venció. Vuelve a entrar.' }, 401);
+      const { data: perfil } = await admin.from('academia_perfiles').select('rol').eq('id', quien.user.id).maybeSingle();
+      if (!perfil) return resp({ error: 'No eres parte de la academia.' }, 403);
+      yo = perfil;
+    }
 
     const bucket = (Deno.env.get('R2_BUCKET') || 'repers-academy').trim();
     // acepta el endpoint con o sin el nombre del bucket al final (la «S3 API» del bucket lo trae incluido)

@@ -1,0 +1,192 @@
+[
+  {
+    "id": "pensar_act01", "despues_de": "pr02", "numero": "Actividad",
+    "titulo": "Tus dos sistemas en Repers", "tema": "Introducción y capítulos 1 y 2",
+    "preguntas": [
+      {"q": "Piensa en una decisión sobre Repers que tomaste en segundos, casi sin pensar. ¿La tomó tu Sistema 1 o tu Sistema 2, y qué habría cambiado si la hubieras pensado con calma?",
+       "ayuda": "Por ejemplo, un color, un precio provisorio o a quién mostrarle primero la app."},
+      {"q": "¿Qué tarea de tu trabajo en Repers te exige más esfuerzo mental? ¿En qué momento del día la haces hoy y en cuál te convendría hacerla?",
+       "ayuda": "La atención es un presupuesto limitado: lo difícil rinde más cuando no compite con otras tareas."},
+      {"q": "Cuando alguien prueba Repers por primera vez, ¿qué parte le obliga a pensar con esfuerzo? ¿Cómo podrías volverla automática?",
+       "ayuda": "Leer instrucciones, decidir dónde dejar el teléfono o entender cómo se cuentan las repeticiones."}
+    ]
+  },
+  {
+    "id": "pensar_act02", "despues_de": "pr05", "numero": "Actividad",
+    "titulo": "Lo fácil se siente verdadero", "tema": "Capítulos 3 a 5",
+    "preguntas": [
+      {"q": "¿Qué afirmación sobre Repers se repite tanto en el equipo que ya la dan por cierta sin haberla comprobado?",
+       "ayuda": "La repetición produce facilidad cognitiva, y lo fácil se siente verdadero."},
+      {"q": "Revisa el primer mensaje que ve un usuario nuevo de Repers, en la tienda de apps o en la bienvenida. Reescríbelo en una frase más clara y fácil de recordar.",
+       "ayuda": "Palabras simples, una idea por frase y buena legibilidad aumentan la confianza."},
+      {"q": "¿Qué cuatro palabras quieres que despierte el nombre Repers en la mente de un usuario, y cuál quieres evitar?",
+       "ayuda": "La máquina asociativa activa ideas y emociones con una sola palabra o imagen."},
+      {"q": "Escribe una regla personal para no aprobar algo de Repers solo porque «se ve bien», como un diseño, un número o un texto.",
+       "ayuda": "Una pregunta de control, como «¿qué vería si estuviera equivocado?», hace que intervenga el Sistema 2."}
+    ]
+  },
+  {
+    "id": "pensar_act03", "despues_de": "pr07", "numero": "Actividad",
+    "titulo": "Conclusiones apresuradas", "tema": "Capítulos 6 y 7",
+    "preguntas": [
+      {"q": "Describe cómo harías que, antes de discutir una decisión de Repers, cada persona del equipo escriba su opinión por separado. ¿Qué pasos seguirían?",
+       "ayuda": "Los juicios independientes evitan que quien habla primero arrastre al resto."},
+      {"q": "¿Qué parte de Repers te encanta, por ejemplo el avatar 3D, y podría hacerte ver mejor de lo que son otras partes de la app? ¿Cuáles revisarías con más frialdad?",
+       "ayuda": "El efecto halo extiende una buena impresión a todo lo demás."},
+      {"q": "¿Qué te sorprendió del comportamiento de los primeros usuarios de Repers? ¿Qué explicación le diste y qué otra explicación sería posible?",
+       "ayuda": "El Sistema 1 encuentra causas al instante, incluso donde solo hay azar."}
+    ]
+  },
+  {
+    "id": "pensar_act04", "despues_de": "pr09", "numero": "Actividad",
+    "titulo": "Preguntas difíciles, respuestas fáciles", "tema": "Capítulos 8 y 9",
+    "preguntas": [
+      {"q": "Escribe una pregunta difícil que Repers tiene que responder, como «¿la gente pagará por esto?». ¿Qué pregunta más fácil suele responder el equipo en su lugar?",
+       "ayuda": "«¿A mí me gusta?» o «¿a mis amigos les pareció entretenido?» son sustitutas típicas."},
+      {"q": "¿Qué idea para Repers te entusiasma tanto que te parece obvia? Escribe dos costos o riesgos que ese entusiasmo podría estar ocultando.",
+       "ayuda": "Por la heurística del afecto, lo que nos gusta nos parece de poco riesgo y mucho beneficio."},
+      {"q": "En diez segundos, un usuario juzga Repers por su ícono, sus imágenes y el avatar. ¿Qué impresión transmite hoy, y qué cambiarías?",
+       "ayuda": "El Sistema 1 hace evaluaciones básicas al instante, como juzgar a una persona por su cara."}
+    ]
+  },
+  {
+    "id": "pensar_act05", "despues_de": "pr12", "numero": "Actividad",
+    "titulo": "Muestras, anclas y lo que recuerdas", "tema": "Capítulos 10 a 12",
+    "preguntas": [
+      {"q": "¿Qué conclusión sobre Repers sacaste con muy pocos usuarios de prueba? ¿Con cuántos casos te sentirías seguro de verdad?",
+       "ayuda": "Las muestras pequeñas dan resultados extremos con más frecuencia, sin que signifiquen nada."},
+      {"q": "¿Cuál es el primer número que ve un usuario en el Reper Market o en una oferta? ¿Qué ancla está creando y te conviene?",
+       "ayuda": "Un primer número, aunque sea arbitrario, arrastra las estimaciones que vienen después."},
+      {"q": "En tu próxima negociación por Repers, con un proveedor, un socio o un patrocinador, ¿qué cifra pondrás primero, y qué harás si la otra parte parte con una cifra absurda?",
+       "ayuda": "No contraofertes sobre un ancla absurda: dilo claramente y busca argumentos en contra de esa cifra."},
+      {"q": "¿Qué problema de Repers te parece urgente solo porque pasó hace poco o te lo contaron con detalle? ¿Qué dato lo confirmaría o lo descartaría?",
+       "ayuda": "Lo que viene fácil a la mente parece más frecuente de lo que es."}
+    ]
+  },
+  {
+    "id": "pensar_act06", "despues_de": "pr15", "numero": "Actividad",
+    "titulo": "Riesgos vívidos e historias probables", "tema": "Capítulos 13 a 15",
+    "preguntas": [
+      {"q": "¿Qué riesgo de Repers te preocupa por lo dramático que es, como una mala reseña viral o una lesión? Compáralo con un riesgo aburrido pero más probable. ¿A cuál le dedicas más tiempo?",
+       "ayuda": "Las cascadas de disponibilidad inflan los riesgos llamativos y esconden los cotidianos."},
+      {"q": "Piensa en una persona que «encaja perfecto» con el usuario ideal de Repers. ¿Qué tan común es de verdad ese tipo de persona entre quienes descargan apps de ejercicio?",
+       "ayuda": "Juzgar por parecido ignora la tasa base: un perfil muy representativo puede ser muy poco frecuente."},
+      {"q": "Escribe el escenario de éxito de Repers que más te entusiasma, paso a paso. Ponle una probabilidad a cada paso y multiplícalas. ¿Qué probabilidad total queda?",
+       "ayuda": "Cada detalle hace la historia más creíble y, al mismo tiempo, menos probable."}
+    ]
+  },
+  {
+    "id": "pensar_act07", "despues_de": "pr18", "numero": "Actividad",
+    "titulo": "Casos, suerte y pronósticos", "tema": "Capítulos 16 a 18",
+    "preguntas": [
+      {"q": "Para convencer a alguien de probar Repers, ¿qué caso concreto de un usuario contarías en vez de un porcentaje? Escríbelo en tres líneas.",
+       "ayuda": "Un caso que sorprende cambia creencias; una estadística se archiva como curiosidad."},
+      {"q": "Piensa en el mejor y en el peor resultado que ha tenido Repers en una métrica, como descargas, partidas o usuarios que vuelven. ¿Qué parte pudo ser suerte, y qué esperas del próximo período?",
+       "ayuda": "Después de un resultado extremo, lo esperable es volver hacia el promedio, sin que haya una causa."},
+      {"q": "Corrige un pronóstico de Repers en cuatro pasos: el promedio de casos parecidos, tu intuición, cuánto predice de verdad tu evidencia y el punto intermedio que resulta.",
+       "ayuda": "Con evidencia débil, tu pronóstico debe quedar cerca del promedio."}
+    ]
+  },
+  {
+    "id": "pensar_act08", "despues_de": "pr21", "numero": "Actividad",
+    "titulo": "Historias, confianza y fórmulas", "tema": "Capítulos 19 a 21",
+    "preguntas": [
+      {"q": "Elige una empresa que admiras como modelo para Repers. ¿Qué parte de su historia fue suerte, y qué lección sí se habría podido aplicar de antemano?",
+       "ayuda": "Si una historia no habría permitido predecir el resultado, no es una receta."},
+      {"q": "Escribe tres predicciones sobre Repers para dentro de tres meses, con tu nivel de confianza en porcentaje. Guárdalas para compararlas después.",
+       "ayuda": "Anotarlas antes es el único antídoto contra el «yo ya lo sabía»."},
+      {"q": "¿Qué juicio haces seguido en Repers con mucha seguridad, por ejemplo qué función va a gustar? ¿Cuántas veces has acertado en ese tipo de juicio?",
+       "ayuda": "La confianza refleja lo coherente que es tu historia, no la calidad de la evidencia."},
+      {"q": "Diseña una entrevista estructurada para el próximo integrante de Repers: seis rasgos, una pregunta sobre hechos para cada uno y una escala de uno a cinco.",
+       "ayuda": "Puntúa un rasgo a la vez y decide por la suma; la intuición, solo al final."}
+    ]
+  },
+  {
+    "id": "pensar_act09", "despues_de": "pr24", "numero": "Actividad",
+    "titulo": "Intuición, planes y optimismo", "tema": "Capítulos 22 a 24",
+    "preguntas": [
+      {"q": "¿En qué decisiones de Repers alguien del equipo tiene intuición experta de verdad, con un entorno regular, mucha práctica y respuesta rápida, y en cuáles no?",
+       "ayuda": "Por ejemplo, ajustar la detección de movimiento con pruebas inmediatas frente a adivinar qué función se volverá popular."},
+      {"q": "Elige el próximo hito de Repers, como una versión o un lanzamiento. Busca tres proyectos parecidos, anota cuánto se atrasaron respecto de su plan y ajusta tu fecha con ese desvío.",
+       "ayuda": "Parte de los casos parecidos y solo después ajusta por lo que tu caso tiene de distinto."},
+      {"q": "Haz un premortem: imagina que pasó un año, Repers siguió el plan actual y fue un desastre. Escribe en cinco minutos la historia de ese fracaso y sus tres causas principales.",
+       "ayuda": "Imaginar el fracaso da permiso para decir las dudas que nadie se atreve a plantear."},
+      {"q": "¿Qué harán tus competidores cuando Repers empiece a crecer? Nombra tres reacciones probables.",
+       "ayuda": "Pensar solo en lo que uno hace, e ignorar a la competencia, es un error clásico del optimismo."}
+    ]
+  },
+  {
+    "id": "pensar_act10", "despues_de": "pr27", "numero": "Actividad",
+    "titulo": "Puntos de referencia y pérdidas", "tema": "Capítulos 25 a 27",
+    "preguntas": [
+      {"q": "Cuando un usuario ve el precio de una prenda en el Reper Market o de un plan pagado, ¿con qué lo compara? ¿Lo vivirá como una ganancia o como una pérdida?",
+       "ayuda": "El mismo precio se siente distinto según la referencia: lo que antes era gratis, otra app o un gimnasio."},
+      {"q": "Si Repers quitara algo que hoy los usuarios reciben gratis, ¿cómo reaccionarían? ¿Y si lo ofrecieras como algo nuevo? Compara ambas reacciones.",
+       "ayuda": "Por la aversión a la pérdida, quitar duele cerca del doble de lo que alegra dar."},
+      {"q": "¿Cómo podrías usar el efecto de dotación a favor de los usuarios de Repers, por ejemplo con un ítem que sientan suyo desde el comienzo?",
+       "ayuda": "Lo que ya sentimos nuestro vale más; un regalo de bienvenida puede crear ese vínculo."}
+    ]
+  },
+  {
+    "id": "pensar_act11", "despues_de": "pr30", "numero": "Actividad",
+    "titulo": "Metas, justicia y probabilidades", "tema": "Capítulos 28 a 30",
+    "preguntas": [
+      {"q": "¿Qué meta podría fijar Repers para que quedarse corto se sienta como una pérdida que motiva, como un mínimo de repeticiones para ganar tokens?",
+       "ayuda": "Nos esforzamos más por no quedar cortos que por superar la meta."},
+      {"q": "Si Repers tuviera que subir un precio o cambiar una regla de tokens, ¿cómo lo comunicarías para que se perciba justo?",
+       "ayuda": "Se acepta trasladar costos propios; aprovechar el poder para imponer pérdidas se castiga, y el derecho es de quien ya está."},
+      {"q": "¿Qué recompensa poco probable pero llamativa, como un ítem raro, podría motivar a los usuarios de Repers? ¿Dónde está el límite ético de usarla?",
+       "ayuda": "Lo improbable y vívido pesa mucho más de lo que vale: úsalo sin engañar sobre las probabilidades."}
+    ]
+  },
+  {
+    "id": "pensar_act12", "despues_de": "pr32", "numero": "Actividad",
+    "titulo": "Políticas, costos hundidos y arrepentimiento", "tema": "Capítulos 31 y 32",
+    "preguntas": [
+      {"q": "Escribe dos políticas para Repers, reglas fijas para decisiones que se repiten, como cuánto probar un anuncio antes de decidir o cuándo descartar una función.",
+       "ayuda": "Una regla para toda una clase de decisiones evita decidir, y sufrir, caso por caso."},
+      {"q": "¿Hay alguna función o proyecto de Repers en el que sigues invirtiendo sobre todo por lo que ya gastaste? ¿Qué harías si partieras de cero hoy?",
+       "ayuda": "Lo ya invertido es un costo hundido; solo cuentan las consecuencias futuras."},
+      {"q": "¿Qué decisión de Repers estás postergando por miedo a arrepentirte si sale mal? Escribe qué pasa si no haces nada.",
+       "ayuda": "Tememos más el arrepentimiento por actuar, pero quedarse quieto también tiene consecuencias."}
+    ]
+  },
+  {
+    "id": "pensar_act13", "despues_de": "pr34", "numero": "Actividad",
+    "titulo": "Marcos y opciones por defecto", "tema": "Capítulos 33 y 34",
+    "preguntas": [
+      {"q": "Escribe un mismo beneficio de Repers en dos marcos, uno de ganancia y uno de pérdida. ¿Cuál usarías y por qué?",
+       "ayuda": "Descripciones equivalentes producen reacciones distintas; elige la honesta que mejor se entienda."},
+      {"q": "¿Cuál es hoy la opción por defecto de Repers en un punto clave, como las notificaciones, la dificultad o compartir resultados? ¿Cuál elegiría la mayoría pensándolo bien?",
+       "ayuda": "Lo que ocurre si el usuario no marca nada decide por la mayoría."},
+      {"q": "Al comparar Repers con otras apps, ¿qué dato numérico de Repers pasa desapercibido cuando se ve solo y brilla en una comparación? ¿Cómo lo mostrarías?",
+       "ayuda": "Un número suelto no dice si es mucho o poco; dale siempre un punto de referencia."}
+    ]
+  },
+  {
+    "id": "pensar_act14", "despues_de": "pr36", "numero": "Actividad",
+    "titulo": "La experiencia y el recuerdo", "tema": "Capítulos 35 y 36",
+    "preguntas": [
+      {"q": "Dibuja la curva de una partida típica de Repers: ¿cuál es el momento más intenso y cómo termina? ¿Qué cambiarías para que el final deje un mejor recuerdo?",
+       "ayuda": "El recuerdo se basa en el momento más intenso y en el final, no en la duración."},
+      {"q": "¿Qué momento de Repers podría volverse memorable, algo que los usuarios quieran contar o repetir? ¿Cómo lo diseñarías?",
+       "ayuda": "Elegimos repetir experiencias según el recuerdo que dejan."},
+      {"q": "¿Cómo distinguirías entre lo que los usuarios disfrutan mientras juegan y lo que recuerdan después? ¿Qué medirías de cada uno?",
+       "ayuda": "El yo que experimenta y el yo que recuerda pueden dar respuestas distintas, y ambos importan."}
+    ]
+  },
+  {
+    "id": "pensar_act15", "despues_de": "pr39_conclusiones", "numero": "Actividad",
+    "titulo": "Tu balance del curso", "tema": "Todo el curso",
+    "preguntas": [
+      {"q": "¿Qué tres sesgos ves más en las decisiones de Repers? Para cada uno, escribe una señal que te avise de que está ocurriendo.",
+       "ayuda": "El objetivo no es eliminar los sesgos, sino reconocer a tiempo que estás en un campo minado."},
+      {"q": "Diseña el control de calidad de una decisión importante de Repers: cómo se va a enmarcar, qué información se reunirá y quién la revisará.",
+       "ayuda": "Los equipos deciden mejor que las personas porque pueden fijar procedimientos, como listas de control o el premortem."},
+      {"q": "¿Qué cambio en Repers crees que lo cambiará todo? Imagina un martes cualquiera seis meses después de lograrlo: ¿cuánto pensarás en él?",
+       "ayuda": "Nada en la vida es tan importante como pensamos cuando pensamos en ello."},
+      {"q": "¿Qué cambiarías en cómo usas tu tiempo en Repers para estar mejor en el día a día, no solo más satisfecho con el proyecto?",
+       "ayuda": "El uso del tiempo es una de las pocas palancas que de verdad controlas."}
+    ]
+  }
+]
