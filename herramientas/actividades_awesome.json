@@ -1,0 +1,128 @@
+[
+ {
+  "id": "awesome_act01",
+  "despues_de": "oa02",
+  "numero": "Actividad",
+  "titulo": "El posicionamiento de Repers hoy",
+  "tema": "Introducción y capítulos 1 y 2",
+  "preguntas": [
+   {
+    "q": "¿Cuál de las cuatro señales de un posicionamiento débil ves hoy en Repers con los primeros usuarios?",
+    "ayuda": "Gente que no entiende qué es, que tarda en decidirse, que abandona pronto o que pide algo que Repers no es."
+   },
+   {
+    "q": "Si alguien ve Repers por primera vez en la tienda de aplicaciones, ¿en qué marco de referencia lo pondría? ¿Ese marco muestra lo mejor de Repers?",
+    "ayuda": "Por ejemplo: una app de ejercicio, un videojuego, una red social o un entrenador personal."
+   },
+   {
+    "q": "Escribe un borrador de los cinco componentes del posicionamiento de Repers, una línea cada uno.",
+    "ayuda": "Alternativas competitivas, atributos únicos, valor, características de tus clientes ideales y categoría de mercado."
+   }
+  ]
+ },
+ {
+  "id": "awesome_act02",
+  "despues_de": "oa05",
+  "numero": "Actividad",
+  "titulo": "Tus mejores usuarios y tu equipaje",
+  "tema": "Pasos 1 a 3",
+  "preguntas": [
+   {
+    "q": "¿Quiénes son los tres a cinco usuarios que más aman Repers hoy? ¿Qué tienen en común?",
+    "ayuda": "Fíjate en quienes entendieron rápido, juegan seguido y lo recomiendan, no en el promedio."
+   },
+   {
+    "q": "¿Qué equipaje de posicionamiento carga el equipo por la forma en que nació Repers?",
+    "ayuda": "Ideas que vienen de la historia del producto y que un usuario nuevo no conoce ni comparte."
+   },
+   {
+    "q": "¿Quiénes deberían estar en el equipo que define el posicionamiento de Repers, y quién lo lidera?",
+    "ayuda": "Una persona por área, y el impulso visible de quien dirige el negocio."
+   }
+  ]
+ },
+ {
+  "id": "awesome_act03",
+  "despues_de": "oa07",
+  "numero": "Actividad",
+  "titulo": "¿Contra qué te comparan?",
+  "tema": "Pasos 4 y 5",
+  "preguntas": [
+   {
+    "q": "¿Qué harían tus mejores usuarios si Repers no existiera? Haz la lista completa.",
+    "ayuda": "Ir al gimnasio, seguir rutinas en YouTube, una app para correr, un videojuego de baile, entrenar con amigos o no hacer nada."
+   },
+   {
+    "q": "Ordena esas alternativas de la más a la menos común y agrúpalas en dos a cinco grupos.",
+    "ayuda": "Por ejemplo, «entrenar solo con videos» o «ir a un lugar a entrenar»."
+   },
+   {
+    "q": "Anota los atributos únicos de Repers frente a esos grupos y, para cada uno, una prueba que lo demuestre.",
+    "ayuda": "Sin pruebas, tu opinión no cuenta: un dato, una comparación o la frase de un usuario."
+   }
+  ]
+ },
+ {
+  "id": "awesome_act04",
+  "despues_de": "oa09",
+  "numero": "Actividad",
+  "titulo": "Valor y a quién le importa mucho",
+  "tema": "Pasos 6 y 7",
+  "preguntas": [
+   {
+    "q": "Elige un atributo único de Repers y aplícale la cadena del «¿y qué?» hasta llegar a un valor concreto para el usuario.",
+    "ayuda": "Función, luego beneficio, luego la meta del usuario que se cumple gracias a eso."
+   },
+   {
+    "q": "Agrupa el valor de Repers en uno a cuatro temas de valor.",
+    "ayuda": "Puntos de valor que el usuario asociaría de forma natural."
+   },
+   {
+    "q": "¿A quién le importa muchísimo ese valor? Describe el segmento con rasgos fáciles de identificar, más allá de la edad.",
+    "ayuda": "Qué hacen, qué otras apps o marcas usan, con quién entrenan, qué les falta hoy."
+   }
+  ]
+ },
+ {
+  "id": "awesome_act05",
+  "despues_de": "oa11",
+  "numero": "Actividad",
+  "titulo": "El mercado de Repers",
+  "tema": "Paso 8",
+  "preguntas": [
+   {
+    "q": "Propón tres marcos de mercado posibles para Repers. ¿En cuál sus fortalezas se ven más obvias?",
+    "ayuda": "Usa las tres vías: qué tipo de producto tiene tus funciones, qué mercados vecinos crecen y qué dicen tus usuarios."
+   },
+   {
+    "q": "¿Qué estilo le conviene a Repers: cara a cara, pez grande en estanque chico o crear un juego nuevo? Justifícalo.",
+    "ayuda": "Si eliges pez grande, revisa las cuatro condiciones: categoría definida, grupo identificable, necesidad no cubierta y capacidad superior."
+   },
+   {
+    "q": "Si Repers tuviera que crear una categoría nueva, ¿cómo venderías primero el problema antes que la solución?",
+    "ayuda": "En una categoría nueva el usuario no sabe que tiene el problema ni cuánto le cuesta."
+   }
+  ]
+ },
+ {
+  "id": "awesome_act06",
+  "despues_de": "oa14",
+  "numero": "Actividad",
+  "titulo": "Tu lienzo de posicionamiento",
+  "tema": "Pasos 9 y 10, y cierre",
+  "preguntas": [
+   {
+    "q": "¿Hay alguna tendencia que tus usuarios ya entiendan y que se conecte de verdad con Repers? ¿O es mejor no usar ninguna?",
+    "ayuda": "Mejor exitoso y aburrido que de moda y desconcertante."
+   },
+   {
+    "q": "Completa el lienzo de posicionamiento de Repers: nombre, descripción de una línea, categoría, alternativas, atributos únicos, valor y a quién le importa mucho.",
+    "ayuda": "Las cuatro columnas se leen en cadena: frente a qué, con qué, para qué y para quién."
+   },
+   {
+    "q": "Escribe la historia de ventas de Repers en seis frases: problema, soluciones actuales, mundo perfecto, producto y categoría, valor y siguiente paso.",
+    "ayuda": "Parte del problema y de lo que el usuario ya conoce; el producto aparece recién en la cuarta frase."
+   }
+  ]
+ }
+]
