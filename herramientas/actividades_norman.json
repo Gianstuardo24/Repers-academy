@@ -1,0 +1,149 @@
+[
+ {
+  "id": "norman_act01",
+  "despues_de": "nm02",
+  "numero": "Actividad",
+  "titulo": "¿Se entiende Repers sin explicarlo?",
+  "tema": "Introducción y capítulo 1",
+  "preguntas": [
+   {
+    "q": "Pídele a alguien que nunca usó Repers que abra la app sin ayuda. ¿Qué no logró descubrir solo?",
+    "ayuda": "La descubribilidad: ¿se entiende qué se puede hacer y cómo hacerlo?"
+   },
+   {
+    "q": "Elige una pantalla de Repers y anota sus significantes: ¿qué le indica al usuario dónde tocar, dónde pararse o qué hacer?",
+    "ayuda": "Un significante comunica la acción posible; una affordance es la acción misma."
+   },
+   {
+    "q": "¿Qué retroalimentación recibe el usuario cuando la cámara cuenta una repetición? ¿Es inmediata y clara?",
+    "ayuda": "La retroalimentación tardía o ambigua hace que la persona dude de si hizo bien el movimiento."
+   }
+  ]
+ },
+ {
+  "id": "norman_act02",
+  "despues_de": "nm04",
+  "numero": "Actividad",
+  "titulo": "Las siete etapas de una partida",
+  "tema": "Capítulo 2",
+  "preguntas": [
+   {
+    "q": "Recorre las siete etapas de la acción para «jugar mi primera partida». ¿En qué etapa se pierde más gente?",
+    "ayuda": "Meta, plan, especificar, ejecutar, percibir, interpretar y comparar."
+   },
+   {
+    "q": "¿Dónde está el golfo de ejecución más ancho en Repers, y dónde el de evaluación?",
+    "ayuda": "Ejecución: cuesta saber qué hacer. Evaluación: cuesta saber qué pasó."
+   },
+   {
+    "q": "Describe cómo debería sentirse Repers en los tres niveles: visceral, conductual y reflexivo.",
+    "ayuda": "La primera impresión, la experiencia de uso y lo que el usuario recuerda y cuenta."
+   }
+  ]
+ },
+ {
+  "id": "norman_act03",
+  "despues_de": "nm06",
+  "numero": "Actividad",
+  "titulo": "Lo que el usuario no tiene que recordar",
+  "tema": "Capítulo 3",
+  "preguntas": [
+   {
+    "q": "¿Qué tiene que recordar hoy un usuario para hacer bien un ejercicio en Repers? ¿Qué podrías poner en la pantalla para que no tenga que recordarlo?",
+    "ayuda": "Conocimiento en la cabeza frente a conocimiento en el mundo."
+   },
+   {
+    "q": "¿Cómo le recuerda Repers al usuario que vuelva a entrenar? Separa la señal del mensaje.",
+    "ayuda": "La memoria prospectiva necesita una señal en el momento justo y un mensaje claro."
+   },
+   {
+    "q": "Revisa un control de Repers, como elegir ejercicio o avanzar. ¿Su ubicación corresponde de forma natural con lo que hace?",
+    "ayuda": "El mapeo natural se entiende sin etiquetas ni instrucciones."
+   }
+  ]
+ },
+ {
+  "id": "norman_act04",
+  "despues_de": "nm08",
+  "numero": "Actividad",
+  "titulo": "Restricciones que ayudan",
+  "tema": "Capítulo 4",
+  "preguntas": [
+   {
+    "q": "¿Qué restricción física, cultural, semántica o lógica podría evitar que el usuario empiece una partida mal ubicado frente a la cámara?",
+    "ayuda": "Las restricciones reducen las opciones a las correctas."
+   },
+   {
+    "q": "¿Hay alguna acción en Repers que debería tener una función de obligación, como confirmar antes de borrar algo valioso?",
+    "ayuda": "Interlocks, lock-ins y lockouts impiden errores graves."
+   },
+   {
+    "q": "¿Qué convenciones de otras apps de ejercicio o juegos aprovecha Repers, y cuáles rompe? ¿Vale la pena romperlas?",
+    "ayuda": "Cambiar una convención tiene un costo: la gente ya aprendió la anterior."
+   }
+  ]
+ },
+ {
+  "id": "norman_act05",
+  "despues_de": "nm10",
+  "numero": "Actividad",
+  "titulo": "Diseñar para el error",
+  "tema": "Capítulo 5",
+  "preguntas": [
+   {
+    "q": "Elige un error común de los usuarios de Repers y aplica los cinco porqués hasta llegar a una causa de diseño.",
+    "ayuda": "Si muchas personas cometen el mismo error, el problema es el diseño."
+   },
+   {
+    "q": "¿Ese error es un desliz o una equivocación? ¿Cómo cambia eso la solución?",
+    "ayuda": "Un desliz es hacer algo distinto de lo que querías; una equivocación es querer lo incorrecto."
+   },
+   {
+    "q": "¿Cómo podría Repers hacer que un error sea fácil de detectar y de deshacer, por ejemplo una repetición mal contada?",
+    "ayuda": "Diseñar para el error: avisar, permitir deshacer y no castigar."
+   }
+  ]
+ },
+ {
+  "id": "norman_act06",
+  "despues_de": "nm12",
+  "numero": "Actividad",
+  "titulo": "El problema correcto",
+  "tema": "Capítulo 6",
+  "preguntas": [
+   {
+    "q": "Elige una función que el equipo quiere agregar a Repers. ¿Qué problema de fondo resuelve? Pregunta por qué hasta llegar a él.",
+    "ayuda": "Resolver el problema correcto antes de resolver bien el problema."
+   },
+   {
+    "q": "Recorre el doble diamante para esa función: ¿qué harías en cada una de sus cuatro fases?",
+    "ayuda": "Descubrir, definir, desarrollar y entregar: abrir y cerrar dos veces."
+   },
+   {
+    "q": "¿Cómo observarías a usuarios reales usando Repers en su casa, sin preguntarles qué quieren?",
+    "ayuda": "La observación revela lo que las personas hacen, no lo que dicen."
+   }
+  ]
+ },
+ {
+  "id": "norman_act07",
+  "despues_de": "nm14",
+  "numero": "Actividad",
+  "titulo": "Diseño y negocio en Repers",
+  "tema": "Capítulo 7 y todo el curso",
+  "preguntas": [
+   {
+    "q": "¿Ves señales de «funcionitis» en los planes de Repers? ¿Qué funciones quitarías para que lo esencial brille?",
+    "ayuda": "Agregar funciones para igualar a la competencia termina complicando el producto."
+   },
+   {
+    "q": "¿Qué mejora de Repers es incremental y cuál sería radical? ¿Cuál conviene hacer ahora?",
+    "ayuda": "La mayoría de las innovaciones exitosas son incrementales."
+   },
+   {
+    "q": "Escribe tres principios de diseño de este curso que el equipo de Repers debería revisar antes de lanzar cualquier pantalla nueva.",
+    "ayuda": "Descubribilidad, retroalimentación, significantes, mapeo, restricciones y modelo conceptual."
+   }
+  ]
+ }
+]
