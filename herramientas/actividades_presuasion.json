@@ -1,0 +1,128 @@
+[
+ {
+  "id": "presuasion_act01",
+  "despues_de": "ps03",
+  "numero": "Actividad",
+  "titulo": "El momento antes del mensaje",
+  "tema": "Capítulos 1 a 3",
+  "preguntas": [
+   {
+    "q": "¿Qué ve, escucha o hace un usuario justo antes de que Repers le pida algo importante, como crear su cuenta o unirse a una partida? ¿Lo ayuda o lo distrae?",
+    "ayuda": "Lo que va primero cambia cómo se recibe lo que viene después."
+   },
+   {
+    "q": "Escribe una pregunta de canal único que podrías hacerle a un usuario antes de invitarlo a entrenar.",
+    "ayuda": "Por ejemplo, una pregunta que lo haga pensar en un momento en que se sintió con energía."
+   },
+   {
+    "q": "¿Qué parte de la pantalla de inicio de Repers se lleva hoy toda la atención? ¿Es lo que más importa que el usuario note?",
+    "ayuda": "Lo que está en el foco parece importante: el fondo y la jerarquía visual deciden qué se considera."
+   }
+  ]
+ },
+ {
+  "id": "presuasion_act02",
+  "despues_de": "ps05",
+  "numero": "Actividad",
+  "titulo": "Lo que atrae la atención",
+  "tema": "Capítulos 4 y 5",
+  "preguntas": [
+   {
+    "q": "En una partida multijugador, ¿qué ve cada jugador en primer plano? ¿Qué podría creer que causa su resultado por estar en el foco?",
+    "ayuda": "Lo focal se presume causal: lo visible parece la causa, aunque no lo sea."
+   },
+   {
+    "q": "Si quisieras motivar a moverse a alguien sedentario hablándole de un riesgo, ¿qué pasos concretos le darías para que el mensaje no lo paralice?",
+    "ayuda": "Un mensaje de miedo funciona mejor cuando trae una acción clara y posible."
+   },
+   {
+    "q": "En un anuncio de Repers, ¿conviene que el usuario se sienta parte del grupo o que destaque? ¿Qué apertura usarías para cada caso?",
+    "ayuda": "Encajar o destacar: la emoción previa decide qué mensaje funciona mejor."
+   }
+  ]
+ },
+ {
+  "id": "presuasion_act03",
+  "despues_de": "ps07",
+  "numero": "Actividad",
+  "titulo": "Retener la atención",
+  "tema": "Capítulos 6 y 7",
+  "preguntas": [
+   {
+    "q": "¿Cómo podría Repers usar el efecto de lo inconcluso para que un usuario quiera volver mañana, sin forzarlo?",
+    "ayuda": "Una meta casi completa, un desafío que queda abierto o una prenda a pocos tokens."
+   },
+   {
+    "q": "Elige una palabra o metáfora para describir una partida de Repers. ¿Qué asociaciones despierta y cuáles quieres evitar?",
+    "ayuda": "Pensar es enlazar: cada palabra trae consigo otras ideas."
+   },
+   {
+    "q": "¿Qué parte de Repers podrías presentar como un misterio que se resuelve al usarla?",
+    "ayuda": "Una historia de misterio plantea una pregunta y la responde paso a paso."
+   }
+  ]
+ },
+ {
+  "id": "presuasion_act04",
+  "despues_de": "ps09",
+  "numero": "Actividad",
+  "titulo": "Lugares y señales",
+  "tema": "Capítulos 8 y 9",
+  "preguntas": [
+   {
+    "q": "Describe el lugar donde trabajas en Repers. ¿Qué señales podrías poner ahí para apoyar las metas del equipo?",
+    "ayuda": "La geografía de la influencia: el entorno activa ideas sin que lo notemos."
+   },
+   {
+    "q": "Escribe un plan si/cuando-entonces para un hábito de un usuario de Repers.",
+    "ayuda": "Por ejemplo: «Cuando llegue a casa del trabajo, entonces haré una partida de cinco minutos»."
+   },
+   {
+    "q": "¿En qué momentos del día un usuario de Repers está cansado, apurado o sobrecargado? ¿Qué mensaje no deberías mandarle entonces?",
+    "ayuda": "Sin energía para corregir, mandan las señales del entorno."
+   }
+  ]
+ },
+ {
+  "id": "presuasion_act05",
+  "despues_de": "ps11",
+  "numero": "Actividad",
+  "titulo": "Los principios y la unidad",
+  "tema": "Capítulos 10 y 11",
+  "preguntas": [
+   {
+    "q": "¿Qué regalo significativo, inesperado y personalizado podría darle Repers a un usuario nuevo?",
+    "ayuda": "La reciprocidad funciona mejor así que con un regalo genérico."
+   },
+   {
+    "q": "Elige dos de los seis principios y escribe cómo los usaría Repers de forma honesta en su bienvenida.",
+    "ayuda": "Reciprocidad, simpatía, prueba social, autoridad, escasez y coherencia."
+   },
+   {
+    "q": "¿Qué «nosotros» comparten los usuarios de Repers? ¿Cómo podrías hacerlo visible?",
+    "ayuda": "La unidad no es parecerse, es sentirse parte del mismo grupo."
+   }
+  ]
+ },
+ {
+  "id": "presuasion_act06",
+  "despues_de": "ps14",
+  "numero": "Actividad",
+  "titulo": "Actuar juntos y que el cambio dure",
+  "tema": "Capítulos 12 a 14",
+  "preguntas": [
+   {
+    "q": "Las partidas en grupo ya son una forma de moverse en sincronía. ¿Cómo podría Repers reforzar esa sensación de unidad?",
+    "ayuda": "La sincronía une: moverse al mismo ritmo genera simpatía y apoyo."
+   },
+   {
+    "q": "Piensa en una decisión de Repers y escribe cómo le pedirías consejo, y no opinión, a un usuario.",
+    "ayuda": "Pedir consejo genera cocreación y compromiso con el resultado."
+   },
+   {
+    "q": "Revisa las técnicas de este curso que aplicarías en Repers. ¿Alguna cruza la línea ética? ¿Qué regla pondrías al equipo?",
+    "ayuda": "La decisión pre-pre-suasiva: elegir solo influencias que el usuario aceptaría si las conociera."
+   }
+  ]
+ }
+]
