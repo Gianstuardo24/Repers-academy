@@ -2,7 +2,8 @@
 // 'ver':   cualquier integrante con sesión recibe enlaces temporales para reproducir.
 // 'subir': solo administradores; enlaces para subir archivos nuevos, con TOPE de espacio (nunca pasar de 8 GB).
 // 'uso':   solo administradores; cuánto espacio se usa.
-// Llave de carga (cabecera x-llave-carga): clave temporal para subir sin sesión ('subir', 'uso' y 'ver').
+// 'importar': solo administradores o llave de carga; carga o actualiza un curso completo.
+// Llave de carga (cabecera x-llave-carga): clave temporal sin sesión ('subir', 'importar', 'uso' y 'ver').
 //   Solo se guarda su huella SHA-256 en academia_llaves_carga; vence sola y se puede revocar.
 // Las claves de R2 viven como secretos del proyecto (R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT, R2_BUCKET).
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
@@ -31,7 +32,7 @@ Deno.serve(async (req) => {
       const huella = Array.from(new Uint8Array(dig)).map((x) => x.toString(16).padStart(2, '0')).join('');
       const { data: k } = await admin.from('academia_llaves_carga').select('expira, revocada').eq('huella', huella).maybeSingle();
       if (!k || k.revocada || new Date(k.expira) < new Date()) return resp({ error: 'La llave de carga no es válida o venció.' }, 401);
-      yo = { rol: 'admin' };   // la llave solo llega a subir, ver y uso: no toca cuentas ni contenido
+      yo = { rol: 'admin' };   // la llave solo llega a subir, importar cursos, ver y uso: no toca cuentas
     } else {
       const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
       const { data: quien } = await admin.auth.getUser(token);
@@ -68,6 +69,24 @@ Deno.serve(async (req) => {
     }
 
     const b = await req.json();
+    // 'importar': carga o actualiza un curso completo (curso + lecciones), como el SQL de herramientas/sql_contenido.py
+    if (b.accion === 'importar') {
+      if (yo.rol !== 'admin') return resp({ error: 'Solo un administrador puede cargar cursos.' }, 403);
+      const c = b.curso || {}, ls: Record<string, unknown>[] = Array.isArray(b.lecciones) ? b.lecciones : [];
+      if (!/^[a-z0-9_-]{2,40}$/.test(String(c.id)) || !ls.length || ls.length > 300 || ls.some((l) => l.curso_id !== c.id || !/^[a-z0-9_-]{2,60}$/.test(String(l.id))))
+        return resp({ error: 'Curso no válido.' }, 400);
+      const CC = ['id', 'titulo', 'autor', 'categoria', 'subtitulo', 'descripcion', 'aprender', 'portada', 'secciones', 'orden', 'tapa'];
+      const LC = ['id', 'curso_id', 'seccion_id', 'orden', 'numero', 'titulo', 'tema', 'tipo', 'duracion', 'media', 'transcripcion', 'capitulos', 'conceptos', 'quiz', 'tarjetas', 'actividad'];
+      const toma = (o: Record<string, unknown>, ks: string[]) => Object.fromEntries(ks.filter((k) => k in o).map((k) => [k, o[k]]));
+      const { error: e1 } = await admin.from('academia_cursos').upsert({ ...toma(c, CC), publicado: true });
+      if (e1) return resp({ error: 'No se pudo guardar el curso: ' + e1.message }, 500);
+      const filas = ls.map((l) => ({ capitulos: [], ...toma(l, LC) }));
+      for (let i = 0; i < filas.length; i += 25) {
+        const { error: e2 } = await admin.from('academia_lecciones').upsert(filas.slice(i, i + 25));
+        if (e2) return resp({ error: 'No se pudieron guardar las lecciones: ' + e2.message }, 500);
+      }
+      return resp({ curso: c.id, lecciones: filas.length });
+    }
     if (b.accion === 'uso') {
       if (yo.rol !== 'admin') return resp({ error: 'Solo un administrador puede ver esto.' }, 403);
       const tam = await guardado();
