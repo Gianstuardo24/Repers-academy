@@ -1,0 +1,50 @@
+[
+ {"id": "inspired_act01", "despues_de": "in02", "numero": "Actividad", "titulo": "¿Cómo decidimos qué construir en Repers?", "tema": "Introducción y capítulo 1",
+  "preguntas": [
+   {"q": "Piensa en la última función que se sumó a Repers. ¿De dónde salió la idea y cuánto se validó antes de construirla?", "ayuda": "Cagan describe el proceso en cascada: idea, requisitos, diseño, desarrollo y recién al final se aprende si sirve."},
+   {"q": "¿Qué riesgo de Repers hoy enfrentamos tarde, cuando ya está construido: valor, usabilidad, factibilidad o viabilidad?", "ayuda": "Los mejores equipos atacan los riesgos al inicio, no al final."},
+   {"q": "Elige un problema real de los usuarios de Repers que valga la pena resolver, en vez de una función que alguien pidió.", "ayuda": "Pasa de «construir funciones» a «resolver problemas»."}
+  ]},
+ {"id": "inspired_act02", "despues_de": "in04", "numero": "Actividad", "titulo": "Nuestro equipo de producto", "tema": "Capítulo 2",
+  "preguntas": [
+   {"q": "En Repers, ¿quién cumple hoy el rol de product manager, de diseñador y de ingeniero? ¿Hay algún rol vacío o repartido entre varios?", "ayuda": "Cagan pide un equipo multifuncional estable: product manager, diseño e ingeniería trabajando juntos desde el inicio."},
+   {"q": "¿Nuestro equipo funciona más como misioneros o como mercenarios? Da un ejemplo concreto.", "ayuda": "Los misioneros entienden el problema y se comprometen con el resultado; los mercenarios solo construyen lo que se les pide."},
+   {"q": "¿Qué necesitarías saber a fondo (usuarios, datos, negocio o industria) para tomar mejores decisiones de producto en Repers?", "ayuda": "El product manager aporta conocimiento profundo del cliente, de los datos, del negocio y de la industria."}
+  ]},
+ {"id": "inspired_act03", "despues_de": "in06", "numero": "Actividad", "titulo": "Menos hoja de ruta, más resultados", "tema": "Capítulos 3 y 4",
+  "preguntas": [
+   {"q": "Si tuvieras que organizar Repers en equipos de producto, ¿cómo los dividirías: por tipo de usuario, por parte de la app o por etapa del recorrido?", "ayuda": "Cagan da criterios para estructurar equipos: alineación con la estrategia, autonomía y pertenencia a largo plazo."},
+   {"q": "Escribe tres ítems que podrían estar en una hoja de ruta de Repers y conviértelos en el problema que cada uno busca resolver.", "ayuda": "La alternativa a la hoja de ruta: equipos con problemas y resultados por lograr, no con funciones y fechas."},
+   {"q": "¿Qué compromiso con fecha fija sí tendría sentido para Repers, por ejemplo un lanzamiento o un evento?", "ayuda": "Los compromisos de alta integridad se dan solo después de un poco de descubrimiento."}
+  ]},
+ {"id": "inspired_act04", "despues_de": "in08", "numero": "Actividad", "titulo": "Visión y objetivos para Repers", "tema": "Capítulos 5 y 6",
+  "preguntas": [
+   {"q": "Escribe en dos o tres frases la visión de Repers a varios años: ¿qué futuro quieres crear para la gente que entrena en grupo?", "ayuda": "La visión inspira y describe el futuro; la estrategia es la secuencia para llegar."},
+   {"q": "Propón un objetivo y dos o tres resultados clave (OKR) para un equipo de Repers este trimestre.", "ayuda": "Los resultados clave miden resultados de negocio o de usuario, no entregables."},
+   {"q": "¿Qué principio de producto debería guiar decisiones difíciles en Repers, por ejemplo entre diversión, privacidad y monetización?", "ayuda": "Los principios de producto dicen qué es importante cuando hay conflictos."}
+  ]},
+ {"id": "inspired_act05", "despues_de": "in10", "numero": "Actividad", "titulo": "Encuadrar antes de construir", "tema": "Capítulo 7",
+  "preguntas": [
+   {"q": "Elige una idea para Repers y respóndele las cuatro preguntas de la evaluación de oportunidad: objetivo, resultado clave, cliente y problema.", "ayuda": "La evaluación de oportunidad encuadra esfuerzos pequeños o medianos."},
+   {"q": "Escribe una carta breve de un usuario de Repers al equipo contando cómo una mejora le cambió el entrenamiento.", "ayuda": "La carta del cliente trabaja hacia atrás desde el beneficio que se busca."},
+   {"q": "Para esa idea, ¿cuál de los cuatro grandes riesgos te preocupa más y cómo lo probarías en una semana?", "ayuda": "El descubrimiento busca validar rápido y barato antes de construir."}
+  ]},
+ {"id": "inspired_act06", "despues_de": "in12", "numero": "Actividad", "titulo": "Ideas desde los usuarios", "tema": "Capítulo 8",
+  "preguntas": [
+   {"q": "Prepara tres preguntas para entrevistar a un usuario de Repers sobre cómo entrena hoy, sin mencionar la app.", "ayuda": "Las entrevistas buscan entender quién es el cliente, qué problema tiene y cómo lo resuelve hoy."},
+   {"q": "¿Has visto a usuarios usar Repers de una forma que no esperábamos? ¿Qué oportunidad podría haber ahí?", "ayuda": "El mal comportamiento de los clientes muestra necesidades que no estaban previstas."},
+   {"q": "Diseña una prueba de conserje para una idea de Repers: ¿qué harías a mano para un grupo pequeño de usuarios antes de automatizarlo?", "ayuda": "La prueba de conserje hace el trabajo del cliente de forma manual para aprender."}
+  ]},
+ {"id": "inspired_act07", "despues_de": "in15", "numero": "Actividad", "titulo": "Prototipar y probar en Repers", "tema": "Capítulos 9 y 10",
+  "preguntas": [
+   {"q": "Para una función nueva de Repers, ¿qué tipo de prototipo usarías: de factibilidad, de usuario, con datos reales o híbrido? ¿Por qué?", "ayuda": "Cada prototipo ataca un riesgo distinto; elige el más barato que responda tu pregunta."},
+   {"q": "¿Cómo probarías si los usuarios quieren de verdad una función de Repers antes de construirla, por ejemplo con una puerta falsa?", "ayuda": "Las pruebas de demanda miden interés real, no opiniones."},
+   {"q": "¿Qué preguntarías a legal, finanzas o ventas antes de lanzar algo en Repers que toque datos de cámara, pagos o tokens?", "ayuda": "La viabilidad de negocio revisa que la solución funcione para las demás partes de la empresa."}
+  ]},
+ {"id": "inspired_act08", "despues_de": "in17", "numero": "Actividad", "titulo": "La cultura de producto que queremos", "tema": "Capítulos 11 y 12",
+  "preguntas": [
+   {"q": "¿Quiénes son las partes interesadas clave de Repers y cómo les mostrarías una idea antes de construirla?", "ayuda": "Cagan recomienda mostrar prototipos a las partes interesadas en lugar de pedirles aprobación sobre documentos."},
+   {"q": "De la lista «buen equipo de producto / mal equipo de producto», ¿en qué punto está mejor Repers y en cuál peor?", "ayuda": "Elige un ejemplo concreto de cómo trabajamos."},
+   {"q": "Nombra una cosa que nos quita velocidad o innovación en Repers y un primer paso para cambiarla.", "ayuda": "Cagan lista causas como falta de equipos empoderados, deuda técnica o ausencia de descubrimiento continuo."}
+  ]}
+]
