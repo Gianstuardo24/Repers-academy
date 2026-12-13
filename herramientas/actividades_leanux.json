@@ -1,0 +1,38 @@
+[
+ {"id": "leanux_act01", "despues_de": "ux02", "numero": "Actividad", "titulo": "Resultados, no funciones", "tema": "Introducción y capítulos 1 y 2",
+  "preguntas": [
+   {"q": "Elige algo que esté pendiente en Repers para la «fase dos». ¿Sigue siendo importante o quedó olvidado?", "ayuda": "Lean UX parte de reconocer que la «fase dos» casi nunca llega."},
+   {"q": "Toma una función reciente de Repers y escribe el cambio de comportamiento del usuario que debía lograr.", "ayuda": "Un resultado es un cambio medible en lo que hace la gente, no la función entregada."},
+   {"q": "¿Qué supuesto sobre los usuarios de Repers damos por cierto sin haberlo comprobado?", "ayuda": "Los supuestos son los nuevos requisitos: hay que hacerlos visibles para probarlos."}
+  ]},
+ {"id": "leanux_act02", "despues_de": "ux05", "numero": "Actividad", "titulo": "Nuestro primer lienzo de Lean UX", "tema": "Capítulos 3 y 4",
+  "preguntas": [
+   {"q": "Escribe el problema de negocio de Repers en pocas frases: qué está pasando hoy y por qué importa.", "ayuda": "El recuadro 1 describe el problema de negocio sin proponer todavía una solución."},
+   {"q": "Dibuja una protopersona de un usuario típico de Repers: quién es, qué necesita y qué lo frena.", "ayuda": "Una protopersona es una hipótesis sobre el usuario, que luego validas con investigación."},
+   {"q": "Propón tres soluciones distintas para un mismo problema de Repers, antes de elegir una.", "ayuda": "El recuadro de soluciones busca muchas ideas antes de comprometerse."}
+  ]},
+ {"id": "leanux_act03", "despues_de": "ux08", "numero": "Actividad", "titulo": "Hipótesis y experimentos en Repers", "tema": "Capítulos 5 y 6",
+  "preguntas": [
+   {"q": "Completa una hipótesis para Repers: «Creemos que lograremos [resultado de negocio] si [usuario] consigue [beneficio] con [función]».", "ayuda": "Es la plantilla de hipótesis del libro."},
+   {"q": "¿Qué es lo más importante que necesitamos aprender primero sobre esa hipótesis?", "ayuda": "El recuadro 7 prioriza el mayor riesgo para no probar lo fácil."},
+   {"q": "Diseña el MVP más pequeño para aprenderlo en una o dos semanas, por ejemplo una puerta falsa o un Mago de Oz.", "ayuda": "Un MVP es la forma más barata de aprender, no una versión recortada del producto."}
+  ]},
+ {"id": "leanux_act04", "despues_de": "ux10", "numero": "Actividad", "titulo": "Diseñar e investigar en equipo", "tema": "Capítulos 7 y 8",
+  "preguntas": [
+   {"q": "Planea una sesión corta de diseño colaborativo para una pantalla de Repers: quién participa y qué problema resuelven.", "ayuda": "El design studio mezcla bocetos individuales, presentación, crítica e iteración en equipo."},
+   {"q": "¿Cada cuánto podríamos hablar con usuarios de Repers y cómo lo haríamos sin frenar el desarrollo?", "ayuda": "La investigación continua pone pruebas con usuarios en un ritmo fijo, por ejemplo semanal."},
+   {"q": "¿Qué dato de uso de Repers mirarías junto a una entrevista para entender un mismo problema?", "ayuda": "Combinar lo que la gente dice con lo que hace da una visión más completa."}
+  ]},
+ {"id": "leanux_act05", "despues_de": "ux12", "numero": "Actividad", "titulo": "Lean UX en nuestros sprints", "tema": "Capítulo 9",
+  "preguntas": [
+   {"q": "¿Cómo encajaría el trabajo de diseño y experimentación de Repers dentro de un sprint, sin que diseño vaya siempre un sprint adelante?", "ayuda": "El libro propone integrar el aprendizaje en el ritmo ágil en lugar de separar diseño y desarrollo."},
+   {"q": "Escribe un ítem del backlog de Repers como hipótesis por validar, en vez de como función.", "ayuda": "Poner hipótesis en el backlog obliga a definir qué se quiere aprender."},
+   {"q": "¿Qué conversación con partes interesadas cambiaría si mostráramos resultados de experimentos en lugar de funciones terminadas?", "ayuda": "Lean UX reemplaza la aprobación de entregables por la revisión de lo aprendido."}
+  ]},
+ {"id": "leanux_act06", "despues_de": "ux14", "numero": "Actividad", "titulo": "Cambiar cómo trabajamos", "tema": "Capítulo 10",
+  "preguntas": [
+   {"q": "¿Qué cambio organizacional del libro le haría más falta a Repers: equipos pequeños y multifuncionales, menos entregables pesados o tolerancia al error?", "ayuda": "Elige uno y explica por qué."},
+   {"q": "¿Qué nos impide hoy experimentar más en Repers y quién podría ayudar a destrabarlo?", "ayuda": "Lean UX necesita permiso para fallar en pequeño y aprender rápido."},
+   {"q": "Define un primer paso concreto para aplicar Lean UX en Repers el próximo mes.", "ayuda": "Empieza pequeño: un problema, una hipótesis, un experimento."}
+  ]}
+]
