@@ -1,0 +1,169 @@
+[
+ {
+  "id": "hooked_act01",
+  "despues_de": "hk02",
+  "numero": "Actividad",
+  "titulo": "¿Por qué Repers necesita un hábito?",
+  "tema": "Introducción y capítulo 1",
+  "preguntas": [
+   {
+    "q": "Dibuja las cuatro fases del ciclo de Repers como funciona hoy: qué trae al usuario, qué acción hace, qué recibe y qué deja guardado. ¿Cuál de las cuatro es la más débil?",
+    "ayuda": "Gatillador, acción, recompensa variable e inversión. Empieza por una partida individual."
+   },
+   {
+    "q": "¿Con qué frecuencia debería usar Repers un usuario fiel? Ubica esa conducta en la zona de hábito: ¿la sostiene la frecuencia, la utilidad o ambas?",
+    "ayuda": "Piensa en partidas por semana y en las corridas de Runners."
+   },
+   {
+    "q": "Hoy, ¿Repers es una vitamina o un calmante para tu usuario? ¿Qué «picazón» debería aliviar cuando el hábito ya esté formado?",
+    "ayuda": "Por ejemplo, la incomodidad de no haberse movido en el día o las ganas de entrenar con amigos."
+   }
+  ]
+ },
+ {
+  "id": "hooked_act02",
+  "despues_de": "hk04",
+  "numero": "Actividad",
+  "titulo": "Los gatilladores de Repers",
+  "tema": "Capítulo 2",
+  "preguntas": [
+   {
+    "q": "¿Qué gatilladores externos usa hoy Repers para traer gente: pagados, ganados, relacionales o de propiedad? ¿Cuál falta?",
+    "ayuda": "Invitar a un amigo a una partida multijugador es un gatillador relacional; el ícono en el teléfono, uno de propiedad."
+   },
+   {
+    "q": "Aplica los cinco porqués a un usuario que abre Repers. ¿A qué emoción llegas?",
+    "ayuda": "Parte de «abre Repers para hacer una partida» y pregunta por qué cinco veces."
+   },
+   {
+    "q": "Escribe en cinco líneas una narrativa de usuario: un momento concreto del día en que alguien abre Repers, dónde está, con quién y qué siente.",
+    "ayuda": "Como la historia del café en Chicago que escribía el equipo de Jack Dorsey."
+   },
+   {
+    "q": "Describe una notificación de Repers que sería un buen gatillador y otra que sería un abuso. ¿Qué las diferencia?",
+    "ayuda": "Un gatillador de propiedad se gana con permiso, y se pierde si molesta."
+   }
+  ]
+ },
+ {
+  "id": "hooked_act03",
+  "despues_de": "hk07",
+  "numero": "Actividad",
+  "titulo": "Una partida sin fricción",
+  "tema": "Capítulo 3",
+  "preguntas": [
+   {
+    "q": "Cuenta los pasos desde que alguien abre Repers hasta que se cuenta su primera repetición. ¿Cuáles podrías eliminar o acortar?",
+    "ayuda": "Pantalla de carga, permiso de cámara, elegir ejercicio, ubicar el teléfono, instrucciones."
+   },
+   {
+    "q": "De los seis elementos de simplicidad, ¿cuál frena más a un usuario de Repers: tiempo, dinero, esfuerzo físico, esfuerzo mental, desviación social o rutina? ¿Cómo lo reducirías?",
+    "ayuda": "Hacer sentadillas frente al teléfono en una oficina puede chocar con la desviación social."
+   },
+   {
+    "q": "¿Qué motivador mueve más a tus usuarios: placer y dolor, esperanza y miedo, o aceptación y rechazo social? Escribe un mensaje de bienvenida que apele a él.",
+    "ayuda": "Lo que motiva a un grupo puede no motivar a otro: piensa en tu usuario principal."
+   },
+   {
+    "q": "¿Dónde podrías aplicar el efecto de progreso dado en Repers sin engañar al usuario?",
+    "ayuda": "Por ejemplo, un primer logro fácil o una barra de nivel que muestra un avance real desde el inicio."
+   }
+  ]
+ },
+ {
+  "id": "hooked_act04",
+  "despues_de": "hk10",
+  "numero": "Actividad",
+  "titulo": "Las recompensas de Repers",
+  "tema": "Capítulo 4",
+  "preguntas": [
+   {
+    "q": "Clasifica las recompensas actuales de Repers en tribu, cazador y yo. ¿Qué tipo falta o está más débil?",
+    "ayuda": "Tokens, prendas del Reper Market, logros, nivel y experiencia, ganar una partida multijugador."
+   },
+   {
+    "q": "¿Qué parte de Repers es hoy totalmente predecible y podría volverse variable sin dejar de ser honesta?",
+    "ayuda": "Por ejemplo, desafíos distintos cada día o rivales distintos en el modo multijugador."
+   },
+   {
+    "q": "¿Hay algo en Repers que un usuario podría sentir como obligación? ¿Cómo le devolverías la sensación de que elige él?",
+    "ayuda": "Recuerda a Eyal: abandonó la app que se sentía como deber y se quedó en la que le dejaba hacer lo que ya le gustaba."
+   },
+   {
+    "q": "Si algún día los tokens o las prendas se pudieran comprar con dinero real, ¿qué reglas pondrías para no caer en mecánicas de azar pagado?",
+    "ayuda": "Bélgica obligó a retirar las cajas de botín pagadas por considerarlas juegos de azar."
+   }
+  ]
+ },
+ {
+  "id": "hooked_act05",
+  "despues_de": "hk13",
+  "numero": "Actividad",
+  "titulo": "Lo que el usuario deja en Repers",
+  "tema": "Capítulo 5",
+  "preguntas": [
+   {
+    "q": "¿Qué pequeña inversión le pide hoy Repers al usuario, y en qué momento: antes o después de la recompensa? ¿La moverías?",
+    "ayuda": "Crear cuenta, personalizar el avatar, invitar amigos, dar permiso de notificaciones."
+   },
+   {
+    "q": "Elige dos de los cinco tipos de valor almacenado y describe cómo los acumularía un usuario de Repers con el tiempo.",
+    "ayuda": "Contenido, datos, seguidores, reputación y destreza."
+   },
+   {
+    "q": "Diseña una inversión que cargue el siguiente gatillador, como hace Any.do al conectar el calendario.",
+    "ayuda": "Por ejemplo, elegir los días y la hora de entrenamiento, o retar a un amigo a una revancha."
+   },
+   {
+    "q": "¿Dónde aparece, o podría aparecer, el efecto IKEA en Repers?",
+    "ayuda": "Valoramos más lo que armamos nosotros: piensa en el avatar y sus prendas."
+   }
+  ]
+ },
+ {
+  "id": "hooked_act06",
+  "despues_de": "hk15",
+  "numero": "Actividad",
+  "titulo": "¿Facilitador o dealer?",
+  "tema": "Capítulos 6 y 7",
+  "preguntas": [
+   {
+    "q": "Responde con honestidad las dos preguntas de la matriz de manipulación: ¿usas Repers tú mismo? ¿Mejora de forma concreta la vida de quienes lo usan? ¿En qué cuadrante está hoy?",
+    "ayuda": "Si tienes que retorcerte para justificar tus respuestas, Eyal diría que ya fallaste."
+   },
+   {
+    "q": "¿Cómo podría Repers detectar un uso excesivo o dañino, como entrenar sin descanso, y qué haría en ese caso?",
+    "ayuda": "El facilitador también tiene la responsabilidad de proteger a quienes se exceden."
+   },
+   {
+    "q": "Como los planes de lectura de YouVersion, ¿cómo dividirías un objetivo grande, por ejemplo ponerse en forma, en pasos diarios dentro de Repers?",
+    "ayuda": "Fragmentos cortos, fáciles de completar y con progreso visible."
+   }
+  ]
+ },
+ {
+  "id": "hooked_act07",
+  "despues_de": "hk17",
+  "numero": "Actividad",
+  "titulo": "Tu testeador de hábitos",
+  "tema": "Capítulo 8 y todo el curso",
+  "preguntas": [
+   {
+    "q": "Define qué es un usuario fiel de Repers: cuántas partidas o corridas por semana. ¿Qué parte de quienes prueban la app cumple hoy esa meta?",
+    "ayuda": "La regla práctica de Eyal: al menos el cinco por ciento debería ser habitual."
+   },
+   {
+    "q": "¿Qué tienen en común los usuarios que más usan Repers en sus primeros días? Escribe tu hipótesis de hábito patrón.",
+    "ayuda": "Como los treinta seguidores de Twitter: quizás jugar con un amigo durante la primera semana."
+   },
+   {
+    "q": "¿Qué cambio único harías en la bienvenida para que más usuarios repitan ese patrón, y cómo medirías si funcionó?",
+    "ayuda": "Cambia una sola cosa por ciclo y compara grupos de usuarios que llegaron antes y después."
+   },
+   {
+    "q": "¿Qué cambio de interfaz o tecnología reciente podría abrir una oportunidad nueva para Repers?",
+    "ayuda": "Relojes inteligentes, sensores del teléfono, inteligencia artificial que corrige la técnica."
+   }
+  ]
+ }
+]
